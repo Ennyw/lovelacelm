@@ -92,3 +92,7 @@ node lovelace.mjs deploy && node lovelace.mjs start "romeo: " && node lovelace.m
 The word-piece version works the same way inside `wordpiece/` (run `python bpe.py 256` first). For the site, `node web/test_model.mjs` checks the JavaScript step against the Python reference (`python web/golden.py` records it), and `node web/test_chain.mjs list` reads the live stories.
 
 Test wallets live in `*/driver/wallet.secret.json`, which is git-ignored. Never send real ADA to them.
+
+## Licence
+
+MIT. See [`LICENSE`](LICENSE).
