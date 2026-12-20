@@ -4,7 +4,7 @@
 
 Language models whose every word is checked by Cardano. Two versions:
 
-- **[LovelaceLM ZK](zk/)** (new): 1.6 million weights, trained on children's stories. It writes 14 words per transaction, each batch with a zero-knowledge proof that a Plutus contract verifies on-chain.
+- **[LovelaceLM ZK](zk/)** (new): 1.6 million weights, trained on children's stories. The weights are published on-chain; the model runs off-chain, and every 14 words come with a zero-knowledge proof that a Plutus contract verifies on-chain before they join the story.
 - **LovelaceLM** (the original): about 30k weights, trained on Shakespeare. Weights **and** inference run on-chain, every multiplication, with no proof shortcut. One token per transaction.
 
 [![Watch the film](media/zk-film.jpg)](media/zk-film.mp4)
@@ -13,7 +13,7 @@ Language models whose every word is checked by Cardano. Two versions:
 >
 > LovelaceLM ZK on Cardano Preprod, every word proven. [The transactions](zk/README.md#proof-on-preprod).
 
-The original wrote *romeo: nor men, and come:*. The ZK version is about 100 times bigger, because the chain checks a proof instead of redoing the maths: a step uses a quarter of one transaction's CPU budget. Both are small, and both are honest: anyone can re-check every word they have ever written. ([The original's film](media/launch-film.mp4).)
+The original wrote *romeo: nor men, and come:*. The ZK version has about 100 times the weights of the letter model, because the chain checks a proof instead of redoing the maths: a step uses a quarter of one transaction's CPU budget. Both are small, and both can be re-checked by anyone: the original by reading its datums, the ZK version with [`zk/check_preprod.py`](zk/README.md#check-it-yourself), which replays every word from the chain. The ZK version's keys are test-only; see [its limits](zk/README.md#honest-limits). ([The original's film](media/launch-film.mp4).)
 
 The rest of this page is about the original. The ZK version is documented in [`zk/`](zk/).
 

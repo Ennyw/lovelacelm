@@ -95,7 +95,7 @@ def quantise(ckpt, temp=.6):
 
 def check(part, parts):
     """held-out loss of the integer model, per token"""
-    I = Int(); held = np.load("tokens.npz")["held"]; tot = n = 0
+    I = Int(); held = np.load("tokens.npz")["held"] if __import__("os").path.exists("tokens.npz") else np.load("held_sample.npy"); tot = n = 0
     for r in held[part:40:parts]:
         st = I.start(); r = [int(t) for t in r if t >= 0][:120]
         for t, y in zip(r, r[1:]):
