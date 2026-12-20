@@ -39,6 +39,8 @@ The on-chain results match the Python integer reference bit for bit, in the `aik
 
 **Word-piece model.** Deployed in 14 transactions ([`runs/wordpiece_preprod_deploy.txt`](runs/wordpiece_preprod_deploy.txt), [`wordpiece/driver/deployment.json`](wordpiece/driver/deployment.json)), for example [the cop contract](https://preprod.cardanoscan.io/transaction/f25651b2cd3aa45e9f5c9afa1efaf99bdae04a257781d8859c80f61065fff51e). Its generation is running on Preprod now; links will be added when it completes.
 
+A one-page visual explainer with every Preprod link is in [`explainer.html`](explainer.html). Download it and open it in a browser.
+
 Full run logs are in [`runs/`](runs/). [`driver/deployment.json`](driver/deployment.json) lists every deployment transaction for the letter model.
 
 ## What limits it

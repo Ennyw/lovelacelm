@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LovelaceLM explained</title>
+<meta name="claude:search" content="A short explainer of LovelaceLM, a tiny language model that runs entirely inside Cardano smart contracts, writing one character per transaction. Step through a generation, see how one transaction works, how the cost was cut, and why nobody can fake the output. Deep blue blockchain poster style with a live step-by-step demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07102a);--ink:light-dark(#0a1633,#e8edff);--soft:light-dark(#4a5578,#a9b4d6);--line:light-dark(#dfe4f2,#1d2a52);--card:light-dark(#f4f6fc,#0d1838);--blue:#0033ad;--deep:#001a5c;--hot:#ff3d7f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.2vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.6vw,38px);font-weight:700}
+h3{font-size:19px;font-weight:700;margin-bottom:.3em}
+p{margin:0 0 1em;max-width:66ch}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.hero{background:linear-gradient(160deg,var(--blue),var(--deep));color:#fff}
+.hero .lede{font-size:clamp(17px,1.8vw,20px);color:#d6e0ff}
+.hero .grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.demo{background:#000f3d;border:1px solid #2a4bb0;border-radius:22px;padding:clamp(16px,2.4vw,26px);box-shadow:0 30px 60px -30px #000}
+.paper{font:500 clamp(20px,2.6vw,28px)/1.45 Sora,sans-serif;min-height:3.2em;white-space:pre-wrap;word-break:break-word;color:#fff}
+.paper .p{color:#8fa6e8}.paper .g{color:#fff}.paper .new{color:var(--hot)}
+.cur{display:inline-block;width:.5em;height:1.05em;vertical-align:-.15em;background:var(--hot);margin-left:2px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.chain{position:relative;display:flex;gap:6px;overflow-x:auto;padding:14px 0 6px;scroll-behavior:smooth}
+.blk{flex:none;width:34px;height:42px;border-radius:8px;background:#0b2a86;border:1px solid #2a4bb0;display:grid;place-items:center;font:600 15px Sora,sans-serif;color:#8fa6e8}
+.blk.on{background:#fff;color:var(--blue);border-color:#fff}
+.blk.now{background:var(--hot);color:#fff;border-color:var(--hot)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;color:#b9c7f2;font-size:14px;margin:10px 0 14px}
+.meta b{color:#fff;font-weight:600}
+.meter{height:10px;border-radius:9px;background:#0b2a86;overflow:hidden;margin-bottom:4px}
+.meter i{display:block;height:100%;background:var(--hot);width:0;transition:width .35s}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #fff;background:#fff;color:var(--blue);cursor:pointer}
+button.ghost{background:transparent;color:#fff;border-color:#5a76cf}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.note{font-size:13.5px;color:#9fb0e0;margin:10px 0 0}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:28px}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.box small{display:block;color:var(--soft);font-size:14.5px;line-height:1.5}
+.box.key{background:var(--blue);color:#fff;border-color:var(--blue)}.box.key small{color:#d6e0ff}
+.arrow{display:grid;place-items:center;color:var(--hot);font:700 28px Sora}
+@media(max-width:860px){.arrow{transform:rotate(90deg);height:24px}}
+.ref{margin-top:12px;border:2px dashed var(--line);border-radius:18px;padding:16px 18px;color:var(--soft)}
+.ref b{color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:28px 0 0}
+@media(max-width:860px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig b{display:block;font:700 clamp(30px,4vw,44px)/1 Sora,sans-serif;color:var(--blue);margin-bottom:8px}
+:root[data-theme=dark] .fig b{color:#7d9bff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fig b{color:#7d9bff}}
+.fig span{color:var(--soft);font-size:15px}
+.bars{margin-top:24px;display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr);gap:4px}}
+.bar .t{font-weight:600}.bar .t small{display:block;font-weight:400;color:var(--soft);font-size:13.5px}
+.track{background:var(--card);border:1px solid var(--line);border-radius:10px;height:34px;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:9px}
+.track i.hot{background:var(--hot)}
+.track em{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:600;font-size:14px;color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.checks{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.checks li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.checks .x{font:700 14px Sora;color:#fff;background:var(--hot);border-radius:8px;padding:3px 9px}
+.checks .ok{background:var(--blue)}
+.status{background:var(--deep);color:#e8edff}
+.status p{color:#c9d5fb}
+.status ul{margin:0;padding-left:1.1em;color:#c9d5fb;max-width:66ch}
+.status li{margin-bottom:.5em}
+.status b{color:#fff}
+.log{background:#000f3d;color:#cfdbff;border-radius:16px;padding:16px 18px;font:13px/1.55 ui-monospace,Consolas,monospace;max-height:420px;overflow:auto;margin:16px 0 0}
+.txs{margin:10px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px 18px;font-size:14.5px}
+.txs li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.txs span{white-space:pre-wrap;overflow-wrap:anywhere}
+.txs a{color:light-dark(#0033ad,#8fb0ff);font-weight:600;flex:none}
+.dep{margin-top:18px}.dep summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.facts{margin:16px 0 0;padding-left:1.1em}.facts li{margin-bottom:.6em}
+@media(prefers-reduced-motion:reduce){.cur{animation:none}.meter i{transition:none}.chain{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+ <div class="in grid">
+  <div>
+   <h1>An AI that writes inside the Cardano blockchain</h1>
+   <p class="lede">LovelaceLM is a tiny language model that runs entirely in Cardano smart contracts. Each character it writes is one transaction, and the network re-does the maths to check it.</p>
+   <p class="lede">It learned from Shakespeare, but it's tiny (15,808 numbers), so it writes like a toddler doing Shakespeare.</p>
+  </div>
+  <div class="demo" aria-label="Step-by-step replay of a real run">
+   <div class="paper" id="paper" aria-live="polite"></div>
+   <div class="chain" id="chain" aria-hidden="true"></div>
+   <div class="meta">
+    <span>Transaction <b id="txn">0</b> of <b id="tot">0</b></span>
+    <span id="what">Press play</span>
+   </div>
+   <div class="ctrl">
+    <button id="play">Play</button>
+    <button id="step" class="ghost">One step</button>
+    <button id="reset" class="ghost">Start over</button>
+   </div>
+   <p class="note">Replay of the real Preprod run linked below. Grey is the prompt, white was picked by the contracts.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>Weights or inference? Both.</h2>
+  <div class="flow" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px">
+   <div class="box"><h3>Training: off-chain</h3><small>Trained on a normal computer in about 2 minutes, then rounded to whole numbers a smart contract can use.</small></div>
+   <div class="box key"><h3>Weights: on-chain</h3><small>All 15,808 numbers sit on-chain in 6 datums, locked forever in a contract that can never release them.</small></div>
+   <div class="box key"><h3>Inference: on-chain</h3><small>Two contracts run the full model, every multiplication, for every character. No server, no proof shortcut.</small></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--card)">
+ <div class="in">
+  <h2>Proof: it's live on Cardano's test network</h2>
+  <p>On 20 Dec 2026 the model was deployed to Preprod, Cardano's public test network, and wrote the line above. Every link opens the real transaction on Cardanoscan, a public block explorer, so anyone can check it.</p>
+  <h3 style="margin-top:22px">The 33 transactions that wrote the text</h3>
+  <ol class="txs">
+<li><span>start generation &quot;romeo: &quot;</span><a href="https://preprod.cardanoscan.io/transaction/2b54606f05ad2a7c2eec9a925e654ee96873dbe696565ddf6a8b5826d2ea0a32" target="_blank" rel="noopener">2b54606f05…</a></li>
+<li><span>step 0 -&gt; &quot;ro&quot;</span><a href="https://preprod.cardanoscan.io/transaction/bd84cdaaaab36f24fcb146293c4ad6b3026fa2fae9437b09415ae5940790ca59" target="_blank" rel="noopener">bd84cdaaaa…</a></li>
+<li><span>step 1 -&gt; &quot;rom&quot;</span><a href="https://preprod.cardanoscan.io/transaction/f4287bca68ad9119650ce162cca6ca8e421870ba635dbbeb6305b4c588441fa7" target="_blank" rel="noopener">f4287bca68…</a></li>
+<li><span>step 2 -&gt; &quot;rome&quot;</span><a href="https://preprod.cardanoscan.io/transaction/a163e75a852e2a6736a93560e95dc8c63388bc51aabe43c5e6387dc89a7106c5" target="_blank" rel="noopener">a163e75a85…</a></li>
+<li><span>step 3 -&gt; &quot;romeo&quot;</span><a href="https://preprod.cardanoscan.io/transaction/db282f9e542596fdfba1a3beedb61e622dffd2e33e4cacea5ff47126e80a36b7" target="_blank" rel="noopener">db282f9e54…</a></li>
+<li><span>step 4 -&gt; &quot;romeo:&quot;</span><a href="https://preprod.cardanoscan.io/transaction/f68e7c1b3c698a623d05fa4609009a2ac61728cf3304774d414a005dafd52fe2" target="_blank" rel="noopener">f68e7c1b3c…</a></li>
+<li><span>step 5 -&gt; &quot;romeo: &quot;</span><a href="https://preprod.cardanoscan.io/transaction/4425b304214cba148506089097b69b21662ccc7d15a8909defec3d7dee75a966" target="_blank" rel="noopener">4425b30421…</a></li>
+<li><span>step 6 -&gt; &quot;romeo: n&quot;</span><a href="https://preprod.cardanoscan.io/transaction/dd8577fd4f5aed0b50401b43630995cb9f68aee49997bd79d4b3a7bc76889afd" target="_blank" rel="noopener">dd8577fd4f…</a></li>
+<li><span>step 7 -&gt; &quot;romeo: no&quot;</span><a href="https://preprod.cardanoscan.io/transaction/0bb4fb79cbb112aaff098fca37ebdf4e3ff84b4043a1cce09f0334c1f6e77565" target="_blank" rel="noopener">0bb4fb79cb…</a></li>
+<li><span>step 8 -&gt; &quot;romeo: nor&quot;</span><a href="https://preprod.cardanoscan.io/transaction/0ac479331849a4a0fc4b57524234b63bee5da846b71b867b79f02e31448409fa" target="_blank" rel="noopener">0ac4793318…</a></li>
+<li><span>step 9 -&gt; &quot;romeo: nor &quot;</span><a href="https://preprod.cardanoscan.io/transaction/efd14ca6454308b0752b5a3ad3cf2f735dca10bf3bc85595d273f0b55cb99b89" target="_blank" rel="noopener">efd14ca645…</a></li>
+<li><span>step 10 -&gt; &quot;romeo: nor m&quot;</span><a href="https://preprod.cardanoscan.io/transaction/25b131d58ab3f2cdc53ad154bfdba6a5c4039181c0211ebc29804718c44f8b12" target="_blank" rel="noopener">25b131d58a…</a></li>
+<li><span>step 11 -&gt; &quot;romeo: nor me&quot;</span><a href="https://preprod.cardanoscan.io/transaction/c5025b0262901828a59245907a664929a45165081b03ad2ea9d0a456d694fac7" target="_blank" rel="noopener">c5025b0262…</a></li>
+<li><span>step 12 -&gt; &quot;romeo: nor men&quot;</span><a href="https://preprod.cardanoscan.io/transaction/74c57c2b1fa285d92f27db3f16ff0ea12207072aae8ecd4e55fcd7b6c551b173" target="_blank" rel="noopener">74c57c2b1f…</a></li>
+<li><span>step 13 -&gt; &quot;romeo: nor men,&quot;</span><a href="https://preprod.cardanoscan.io/transaction/a9c8346c1c687091919b59d75fdf74bbc40ffb92fde7ae3ae3aa45dc926b8fd2" target="_blank" rel="noopener">a9c8346c1c…</a></li>
+<li><span>step 14 -&gt; &quot;romeo: nor men, &quot;</span><a href="https://preprod.cardanoscan.io/transaction/8461161687b3597c0c7b1906985bb685d8770dd724116d92aa786820a96509b5" target="_blank" rel="noopener">8461161687…</a></li>
+<li><span>step 15 -&gt; &quot;romeo: nor men, a&quot;</span><a href="https://preprod.cardanoscan.io/transaction/df13cc453c49f32d316877afdec2abee435e8637c1359595c50d9a06f81c50e4" target="_blank" rel="noopener">df13cc453c…</a></li>
+<li><span>step 16 -&gt; &quot;romeo: nor men, an&quot;</span><a href="https://preprod.cardanoscan.io/transaction/32c5ae91ace7e1ef9d38d7582ecb1c926836a75bf36e5a47c9b70e48378c12b6" target="_blank" rel="noopener">32c5ae91ac…</a></li>
+<li><span>step 17 -&gt; &quot;romeo: nor men, and&quot;</span><a href="https://preprod.cardanoscan.io/transaction/9361b6455e7cd411f2e5744931fc1366c7a43dc7e6d7ed3ba00a2cfc58189a93" target="_blank" rel="noopener">9361b6455e…</a></li>
+<li><span>step 18 -&gt; &quot;romeo: nor men, and &quot;</span><a href="https://preprod.cardanoscan.io/transaction/4bef6ee4ed0194890be8aa87ca15b3e5622b16ffbdc0597fe8714be0e726f996" target="_blank" rel="noopener">4bef6ee4ed…</a></li>
+<li><span>step 19 -&gt; &quot;romeo: nor men, and c&quot;</span><a href="https://preprod.cardanoscan.io/transaction/d2b6a73d96ebfd9ae24431dc0dfe704a1bd5eeec836168160e06ae619aade7ba" target="_blank" rel="noopener">d2b6a73d96…</a></li>
+<li><span>step 20 -&gt; &quot;romeo: nor men, and co&quot;</span><a href="https://preprod.cardanoscan.io/transaction/78efd1ee7fa00d5df4aa63721c4dbbe12f8b9c21c6bffc8aaf46bf14fcb84e81" target="_blank" rel="noopener">78efd1ee7f…</a></li>
+<li><span>step 21 -&gt; &quot;romeo: nor men, and com&quot;</span><a href="https://preprod.cardanoscan.io/transaction/65e604f2c39d05a66f08c39ac4cb1914fe3bec36f5b1892179e2f2aed4768c29" target="_blank" rel="noopener">65e604f2c3…</a></li>
+<li><span>step 22 -&gt; &quot;romeo: nor men, and come&quot;</span><a href="https://preprod.cardanoscan.io/transaction/f6a4bcbebf6b3176de67034a485e27111eefcb430a54fbfa0bd3190d589639ee" target="_blank" rel="noopener">f6a4bcbebf…</a></li>
+<li><span>step 23 -&gt; &quot;romeo: nor men, and come:&quot;</span><a href="https://preprod.cardanoscan.io/transaction/40357c69eb63e3b721c067806862bc2ed2ff54f9be11848d61c06669b2f7c632" target="_blank" rel="noopener">40357c69eb…</a></li>
+<li><span>step 24 -&gt; &quot;romeo: nor men, and come:\n&quot;</span><a href="https://preprod.cardanoscan.io/transaction/9e35d69bc4ab51543d4680fdc201f40c5ca209ce3316b7e3ad9afb0a2a73689c" target="_blank" rel="noopener">9e35d69bc4…</a></li>
+<li><span>step 25 -&gt; &quot;romeo: nor men, and come:\nw&quot;</span><a href="https://preprod.cardanoscan.io/transaction/03cf52400dd5fbdf8d3db9473677cedcefb5db030ca532fe520d928c34d39f69" target="_blank" rel="noopener">03cf52400d…</a></li>
+<li><span>step 26 -&gt; &quot;romeo: nor men, and come:\nwi&quot;</span><a href="https://preprod.cardanoscan.io/transaction/c67c8a65663add7d3c4cdb12b3ce30b7ef6150a14411576e21eb1cdaf95d2ea1" target="_blank" rel="noopener">c67c8a6566…</a></li>
+<li><span>step 27 -&gt; &quot;romeo: nor men, and come:\nwil&quot;</span><a href="https://preprod.cardanoscan.io/transaction/536cd97ec173082652b42eae76ae933fc16be5270e125b79855370166746fb51" target="_blank" rel="noopener">536cd97ec1…</a></li>
+<li><span>step 28 -&gt; &quot;romeo: nor men, and come:\nwill&quot;</span><a href="https://preprod.cardanoscan.io/transaction/e49e0a861a484be0f608862f4e9494dd54f1aa9e150bfc9dd1ebed4833916f72" target="_blank" rel="noopener">e49e0a861a…</a></li>
+<li><span>step 29 -&gt; &quot;romeo: nor men, and come:\nwill &quot;</span><a href="https://preprod.cardanoscan.io/transaction/a1ddf12220a8bc01e54c00cdf0b99eeda108ae45a38442e035c97eb9c1001f1b" target="_blank" rel="noopener">a1ddf12220…</a></li>
+<li><span>step 30 -&gt; &quot;romeo: nor men, and come:\nwill t&quot;</span><a href="https://preprod.cardanoscan.io/transaction/358cc85e9f57d69a86b73fe4d8fc59ea1fcb7b8ac6a6705da586c1de2c763c6a" target="_blank" rel="noopener">358cc85e9f…</a></li>
+<li><span>step 31 -&gt; &quot;romeo: nor men, and come:\nwill ti&quot;</span><a href="https://preprod.cardanoscan.io/transaction/33f387bc7fb559abedd76a95b9dc9531ff2ab5ebc72b4c6b03ca390241da899c" target="_blank" rel="noopener">33f387bc7f…</a></li>
+  </ol>
+  <details class="dep"><summary>The 10 transactions that put the model on-chain</summary>
+  <ol class="txs">
+<li><span>mint weight tokens</span><a href="https://preprod.cardanoscan.io/transaction/6e0009139e041f473faca72cfcde91829b51c1531bbc0d41888b00d4f772ec5e" target="_blank" rel="noopener">6e0009139e…</a></li>
+<li><span>weights a0 (11080 bytes)</span><a href="https://preprod.cardanoscan.io/transaction/3db427028ec5866f91df5700067d5c9294cdf2cac34b1f56ac8d40b36de0f972" target="_blank" rel="noopener">3db427028e…</a></li>
+<li><span>weights a1 (8466 bytes)</span><a href="https://preprod.cardanoscan.io/transaction/9e2518081e76a727a83e5cf639ce198460eb173975b59df1ef50b47af1cd30b2" target="_blank" rel="noopener">9e2518081e…</a></li>
+<li><span>weights b0 (10582 bytes)</span><a href="https://preprod.cardanoscan.io/transaction/96bc5e706cd907de339a4d97d0dd4db9f5e7dadebd7b204e22261553b467022e" target="_blank" rel="noopener">96bc5e706c…</a></li>
+<li><span>weights b1 (10582 bytes)</span><a href="https://preprod.cardanoscan.io/transaction/f2e6937e225ae30530cf0f6f454037601e6db9065ab1cfc0a7115db813f821a2" target="_blank" rel="noopener">f2e6937e22…</a></li>
+<li><span>weights b2 (10582 bytes)</span><a href="https://preprod.cardanoscan.io/transaction/2999bba93e5cc1c9bbfa5afcd9f3b10cbf950bf2bee59866cde80f1b529e3ad5" target="_blank" rel="noopener">2999bba93e…</a></li>
+<li><span>weights b3 (7276 bytes)</span><a href="https://preprod.cardanoscan.io/transaction/da2d248bd6a45509f1e440b69fe4846ba4da0fe7c6cc47ec02d6c78f8b2a9d50" target="_blank" rel="noopener">da2d248bd6…</a></li>
+<li><span>reference script brain (13439 bytes)</span><a href="https://preprod.cardanoscan.io/transaction/c4f98c9946fe00ece4d9d90e7dbb989c4f39373a26f86e4040a8385715163301" target="_blank" rel="noopener">c4f98c9946…</a></li>
+<li><span>reference script cop (14554 bytes)</span><a href="https://preprod.cardanoscan.io/transaction/39710271a64df3fb4b7f69fc05e5d8076587813f4078b3300b5122430fe22392" target="_blank" rel="noopener">39710271a6…</a></li>
+<li><span>cop UTxO</span><a href="https://preprod.cardanoscan.io/transaction/610e63a68593fecc75c48b959b83da20829463ace91997d777c588d747784cc6" target="_blank" rel="noopener">610e63a685…</a></li>
+  </ol></details>
+  <div class="two" style="margin-top:28px">
+   <div>
+    <h3>Cheat attempts</h3>
+    <p class="note" style="color:var(--soft);margin:0 0 10px">Tried against the same contracts in Cardano's emulator: a cheat never reaches the chain, because it fails validation before it can be submitted.</p>
+    <ul class="checks">
+     <li><span class="x">Rejected</span><span>Claiming a different next character</span></li>
+     <li><span class="x">Rejected</span><span>Tampering with the model's memory</span></li>
+     <li><span class="x">Rejected</span><span>Editing the text written so far</span></li>
+     <li><span class="x ok">Accepted</span><span>The honest step</span></li>
+    </ul>
+   </div>
+   <div>
+    <h3>Checkable facts</h3>
+    <ul class="facts">
+     <li>Preprod contracts: brain <code>7bb08965…fcfc</code>, cop <code>341e568d…4007</code>, weight tokens <code>66bd5a88…3b0b</code>.</li>
+     <li>Contract sizes 13.4 KB and 14.6 KB, under Cardano's 16 KB limit. Largest step transaction about 10 KB.</li>
+     <li>The hardest character uses 38% of one transaction's compute budget.</li>
+     <li>On-chain results match the reference Python model bit for bit in all 5 tests.</li>
+     <li>Letters are picked with a dice roll seeded from the previous transaction ID, so each run writes something different, and anyone can re-check it.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band status">
+ <div class="in">
+  <p><b>Next version already deployed.</b> A word-piece model that writes whole chunks of words (about twice as much text per transaction, and better text) is deployed on Preprod too, using about 85% of a transaction's budget. Not audited, not on mainnet, and still a toy. The point is that it runs on-chain at all.</p>
+ </div>
+</section>
+
+<script>
+{
+const prompt="romeo: ", out="romeo: nor men, and come:\nwill ti";
+const N=out.length, $=id=>document.getElementById(id);
+let n=0, timer=null;
+const esc=c=>c==="<"?"&lt;":c==="&"?"&amp;":c;
+const vis=c=>c==="\n"?"↵":c===" "?"␣":c;
+$("tot").textContent=N;
+$("chain").innerHTML=[...out].map((c,i)=>`<div class="blk" id="b${i}">${esc(vis(c))}</div>`).join("");
+function draw(){
+  const shown=out.slice(0,n);
+  $("paper").innerHTML=[...shown].map((c,i)=>`<span class="${i===n-1?"new":i<prompt.length?"p":"g"}">${esc(c)}</span>`).join("")+'<span class="cur"></span>';
+  for(let i=0;i<N;i++){const b=$("b"+i);b.className="blk"+(i<n-1?" on":i===n-1?" now":"")}
+  $("txn").textContent=n;
+  $("what").textContent=!n?"Press play":n<=prompt.length?"Feeding in the prompt":n<N?"Model picked "+JSON.stringify(out[n-1]):"Done: "+N+" transactions";
+  const b=$("b"+Math.max(0,n-1));const ch=$("chain");ch.scrollLeft=b.offsetLeft-ch.clientWidth/2;
+}
+function step(){if(n<N){n++;draw()}if(n>=N)stop()}
+function stop(){clearInterval(timer);timer=null;$("play").textContent=n>=N?"Play again":"Play"}
+$("play").onclick=()=>{if(timer){stop();return}if(n>=N)n=0;timer=setInterval(step,matchMedia("(prefers-reduced-motion:reduce)").matches?900:380);$("play").textContent="Pause";step()};
+$("step").onclick=()=>{stop();step()};
+$("reset").onclick=()=>{stop();n=0;draw()};
+draw();
+}
+</script>
+</body>
+</html>
