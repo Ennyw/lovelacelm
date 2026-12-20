@@ -109,6 +109,8 @@ node lovelace.mjs wallet                    # Preprod test wallet (fund it from 
 node lovelace.mjs deploy && node lovelace.mjs start "romeo: " && node lovelace.mjs step 32
 ```
 
+**What reproduces exactly.** The trained weights are committed (`model/weights.json`, `wordpiece/model/weights.json`). From them, quantisation, contract generation and `aiken build` give byte-identical contracts with the same script hashes as the Preprod deployments; CI checks this on every push. Retraining from scratch gives a model of the same quality but different weights, because floating-point training differs slightly across machines and library versions, and new weights mean new contracts. To verify the deployed model, start from the committed weights; to make your own, retrain and deploy it.
+
 The word-piece version works the same way inside `wordpiece/` (run `python bpe.py 256` first). For the site, `node web/test_model.mjs` checks the JavaScript step against the Python reference (`python web/golden.py` records it), and `node web/test_chain.mjs list` reads the live stories.
 
 Test wallets live in `*/driver/wallet.secret.json`, which is git-ignored. Never send real ADA to them.
