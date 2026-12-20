@@ -32,12 +32,12 @@ The on-chain results match the Python integer reference bit for bit, in the `aik
 
 ## Proof on Preprod
 
-**Letter model (v1).** Deployed in 11 transactions, then a 33-transaction generation (a start plus 32 steps). Prompt `romeo: `; the contracts wrote **"romeo: nor men, and come:\nwill ti"**.
+**Letter model (v1).** Deployed in 10 transactions, then a 33-transaction generation (a start plus 32 steps). Prompt `romeo: `; the contracts wrote **"romeo: nor men, and come:\nwill ti"**.
 - First step: [2b54606f…](https://preprod.cardanoscan.io/transaction/2b54606f05ad2a7c2eec9a925e654ee96873dbe696565ddf6a8b5826d2ea0a32)
 - Last step: [33f387bc…](https://preprod.cardanoscan.io/transaction/33f387bc7fb559abedd76a95b9dc9531ff2ab5ebc72b4c6b03ca390241da899c)
 - Every step: [`runs/letter_preprod_generate.txt`](runs/letter_preprod_generate.txt)
 
-**Word-piece model.** Deployed in 15 transactions ([`runs/wordpiece_preprod_deploy.txt`](runs/wordpiece_preprod_deploy.txt), [`wordpiece/driver/deployment.json`](wordpiece/driver/deployment.json)), for example [the cop contract](https://preprod.cardanoscan.io/transaction/f25651b2cd3aa45e9f5c9afa1efaf99bdae04a257781d8859c80f61065fff51e). Its generation is running on Preprod now; links will be added when it completes.
+**Word-piece model.** Deployed in 14 transactions ([`runs/wordpiece_preprod_deploy.txt`](runs/wordpiece_preprod_deploy.txt), [`wordpiece/driver/deployment.json`](wordpiece/driver/deployment.json)), for example [the cop contract](https://preprod.cardanoscan.io/transaction/f25651b2cd3aa45e9f5c9afa1efaf99bdae04a257781d8859c80f61065fff51e). Its generation is running on Preprod now; links will be added when it completes.
 
 Full run logs are in [`runs/`](runs/). [`driver/deployment.json`](driver/deployment.json) lists every deployment transaction for the letter model.
 

@@ -155,7 +155,7 @@ Each layer's correction and rescale is done on the **whole product integer** wit
 - Running transactions on the live testnet.
 
 ## Preprod deployment ✅ (20 Dec 2026)
-- Letter model v1 deployed to Preprod in 11 txs (driver/deployment.json); a 32-step generation run there. About 449 tADA went into storage deposits.
+- Letter model v1 deployed to Preprod in 10 txs (driver/deployment.json); a 32-step generation run there. About 449 tADA went into storage deposits.
 - Fix: Lucid's Koios `awaitTx` fails to parse Koios `tx_info` (`asset_list` comes back as the string "[]"). The driver now polls `/tx_status` instead.
 - Real limits differ by network: per-tx memory is 16.5M on mainnet and **17.5M on Preprod**. The Lucid Emulator's default is only **14M**, so the emulator now uses mainnet's limits explicitly.
 
