@@ -1,0 +1,16 @@
+name: Idea or improvement
+description: A way to make it cheaper, bigger, faster or easier to use
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would change, and why it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: cost
+    attributes:
+      label: Expected effect on cost
+      description: For on-chain changes, a rough estimate or measurement of memory and CPU units, if you have one.

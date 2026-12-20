@@ -13,9 +13,11 @@ D, H, CTX, HID = 32, 2, 32, 128
 HD = D // H
 
 from bpe import encode
+import os
+TEXT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "model", "shakespeare.txt")  # shared training text
 BP = json.load(open("bpe256.json"))
 chars = BP["pieces"]
-text = open("shakespeare.txt", encoding="utf-8").read().lower()
+text = open(TEXT, encoding="utf-8").read().lower()
 V = len(chars)
 data = torch.tensor(encode(text, chars, BP["merges"]), dtype=torch.long)
 CPT = len(text) / len(data)

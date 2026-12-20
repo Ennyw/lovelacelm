@@ -1,14 +1,14 @@
 {
   "preamble": {
-    "title": "demo/onchain_ai",
-    "description": "Aiken contracts for project 'demo/onchain_ai'",
+    "title": "ennyw/lovelacelm-letter",
+    "description": "LovelaceLM letter model: on-chain inference contracts",
     "version": "0.0.0",
     "plutusVersion": "v3",
     "compiler": {
       "name": "Aiken",
       "version": "v1.1.24+bacbeb3"
     },
-    "license": "Apache-2.0"
+    "license": "MIT"
   },
   "validators": [
     {

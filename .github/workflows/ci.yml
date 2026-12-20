@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    name: Contracts (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [onchain_ai, wordpiece/onchain_ai]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aiken-lang/setup-aiken@v1
+        with:
+          version: v1.1.24
+      - name: Exact-match and cost tests
+        working-directory: ${{ matrix.project }}
+        run: aiken check -m "llm_model.{..}"
+      - name: Compiled contracts match the committed ones
+        working-directory: ${{ matrix.project }}
+        run: |
+          hashes() { python3 -c 'import json,sys; [print(v["title"], v["hash"]) for v in json.load(open(sys.argv[1]))["validators"]]' "$1"; }
+          hashes plutus.json > committed.txt
+          aiken build
+          hashes plutus.json > built.txt
+          diff committed.txt built.txt
+
+  web-model:
+    name: Browser step matches Python reference
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: pip install numpy
+      - name: Record reference steps
+        working-directory: web
+        run: python golden.py
+      - name: Compare
+        working-directory: web
+        run: node test_model.mjs

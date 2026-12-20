@@ -5,6 +5,8 @@ Token ids fit in one byte (vocab <= 256), so the on-chain state format is unchan
 """
 import json, re
 from collections import Counter
+import os
+TEXT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "model", "shakespeare.txt")  # shared training text
 
 PRE = re.compile(r" ?[a-z']+| ?[^a-z' \n]+|\n| ")
 
@@ -63,7 +65,7 @@ def encode(text, pieces, merges):
 if __name__ == "__main__":
     import sys
     V = int(sys.argv[1]) if len(sys.argv) > 1 else 256
-    text = open("shakespeare.txt", encoding="utf-8").read().lower()
+    text = open(TEXT, encoding="utf-8").read().lower()
     pieces, merges = train_bpe(text, V)
     ids = encode(text, pieces, merges)
     assert "".join(pieces[i] for i in ids) == text

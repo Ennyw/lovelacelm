@@ -1,13 +1,13 @@
-name = "demo/onchain_ai"
+name = "ennyw/lovelacelm-letter"
 version = "0.0.0"
 compiler = "v1.1.24"
 plutus = "v3"
-license = "Apache-2.0"
-description = "Aiken contracts for project 'demo/onchain_ai'"
+license = "MIT"
+description = "LovelaceLM letter model: on-chain inference contracts"
 
 [repository]
-user = "demo"
-project = "onchain_ai"
+user = "Ennyw"
+project = "lovelacelm"
 platform = "github"
 
 [[dependencies]]

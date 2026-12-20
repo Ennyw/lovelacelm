@@ -6,6 +6,8 @@ Run: python intmodel.py
 """
 import json, math
 import numpy as np
+import os
+TEXT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "model", "shakespeare.txt")  # shared training text
 
 S = 16                    # fixed-point shift for rescaling
 SP = 1 << S
@@ -47,7 +49,7 @@ def float_forward(idx, collect=None):
 
 
 # ---------- quantisation ----------
-text = open("shakespeare.txt", encoding="utf-8").read().lower()
+text = open(TEXT, encoding="utf-8").read().lower()
 from bpe import encode
 MERGES = J["merges"]
 data = np.array(encode(text, CH, MERGES))
