@@ -5,3 +5,7 @@ deployment.emu.json
 deployment.partial.json
 *.bak
 __pycache__/
+web/node_modules/
+web/golden.json
+site/assets/
+site/index.html

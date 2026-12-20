@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LovelaceLM: make an AI write on Cardano</title>
+<meta name="description" content="A tiny language model that lives inside the Cardano blockchain. Connect a Preprod wallet and make it write the next word: one transaction, checked by the network.">
+<meta property="og:title" content="LovelaceLM: make an AI write on Cardano">
+<meta property="og:description" content="Not a chatbot. Connect a Preprod wallet, press a button, and the blockchain writes the next word.">
+<meta property="og:image" content="/media/hands.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="room" aria-hidden="true">
+  <video id="bg" autoplay muted loop playsinline poster="/media/hands.jpg"><source src="/media/hands.mp4" type="video/mp4"></video>
+  <div class="orb a"></div><div class="orb b"></div>
+</div>
+
+<div class="wrap">
+  <nav>
+    <a class="mark" href="#top"><i></i>LovelaceLM</a>
+    <div class="navlinks glass">
+      <a href="#how" class="hide">How it works</a>
+      <a href="#film">Watch the film</a>
+    </div>
+  </nav>
+
+  <main id="top">
+    <div class="hero">
+      <h1>Make an AI write on Cardano.</h1>
+      <p class="lede">Connect a Preprod wallet and press the button. <b>The blockchain itself works out the next word</b> and writes it down. Not a chatbot. Not a good writer either.</p>
+    </div>
+
+    <div class="live glass" role="region" aria-label="The live story">
+      <div class="live-top" id="liveTop"><span><span class="dot"></span><b>Live story</b></span><span>Loading from Cardano Preprod…</span></div>
+      <div class="story loading" id="story" aria-live="polite">Reading the story from the blockchain…</div>
+      <div class="act" id="act"></div>
+      <p class="msg" id="msg"></p>
+    </div>
+
+    <section class="proof">
+      <h2>The first runs.</h2>
+      <p>Before anyone else touched it, the model wrote these two on Preprod. Every tile is its transaction.</p>
+      <div class="stage glass" role="region" aria-label="Replay of the first runs">
+        <div class="bar">
+          <div class="seg" role="group" aria-label="Which model">
+            <button type="button" data-run="0" aria-pressed="true">Letter model</button>
+            <button type="button" data-run="1" aria-pressed="false">Word-piece model</button>
+          </div>
+          <button type="button" class="btn" id="replay">Replay</button>
+        </div>
+        <div class="sentence" id="sentence"></div>
+        <div class="rail" id="rail"></div>
+        <div class="foot">
+          <span class="count" id="count"></span>
+          <button type="button" class="btn" id="check">Ask the chain</button>
+        </div>
+        <p class="status" id="status">Every tile is a real transaction on Cardano Preprod. Tap one to open it.</p>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>Weights or inference? Both.</h2>
+      <div class="trio">
+        <article class="glass"><span class="where">On-chain</span><h3>Weights</h3><p>The model's numbers sit in Cardano outputs that can never be spent.</p></article>
+        <article class="glass"><span class="where">On-chain</span><h3>Inference</h3><p>Every multiplication runs in smart contracts. The network rejects any word the model didn't actually pick.</p></article>
+        <article class="glass off"><span class="where">Off-chain</span><h3>Training</h3><p>A few minutes on a home PC, on Shakespeare. The only part that isn't on the chain.</p></article>
+      </div>
+    </section>
+
+    <section>
+      <h2>What it isn't.</h2>
+      <div class="nots">
+        <div class="glass"><span>×</span>A chatbot. There's no chat box.</div>
+        <div class="glass"><span>×</span>Fast. Each word waits for a block.</div>
+        <div class="glass"><span>×</span>Good at English. Yet.</div>
+        <div class="glass"><span>×</span>Secretly running on a server.</div>
+      </div>
+    </section>
+
+    <section id="film">
+      <h2>The 50-second version.</h2>
+      <div class="film glass"><video controls preload="none" playsinline poster="/media/hands.jpg"><source src="/media/film.mp4" type="video/mp4"></video></div>
+    </section>
+
+    <section>
+      <div class="honest">
+        <h2 style="margin:0">It writes like a toddler doing Shakespeare.</h2>
+        <p><b>That's not the point.</b> It shows a model can live and think entirely on a public blockchain, with nobody able to fake what it writes. When Cardano scales, so can the model.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Runs on Cardano Preprod, the test network. Test ADA has no value; get it free from the <a href="https://docs.cardano.org/cardano-testnets/tools/faucet">faucet</a>.</span>
+    <span>Chain data via <a href="https://koios.rest">Koios</a>. Footage from <a href="https://www.pexels.com">Pexels</a>.</span>
+  </footer>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

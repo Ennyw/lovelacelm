@@ -1,0 +1,338 @@
+[
+ {
+  "name": "Letter model",
+  "blurb": "Writes one letter per transaction. 28 letters of vocabulary, 15,808 weights.",
+  "prompt": "romeo: ",
+  "start": "2b54606f05ad2a7c2eec9a925e654ee96873dbe696565ddf6a8b5826d2ea0a32",
+  "steps": [
+   {
+    "piece": "ro",
+    "tx": "bd84cdaaaab36f24fcb146293c4ad6b3026fa2fae9437b09415ae5940790ca59",
+    "reading": true
+   },
+   {
+    "piece": "m",
+    "tx": "f4287bca68ad9119650ce162cca6ca8e421870ba635dbbeb6305b4c588441fa7",
+    "reading": true
+   },
+   {
+    "piece": "e",
+    "tx": "a163e75a852e2a6736a93560e95dc8c63388bc51aabe43c5e6387dc89a7106c5",
+    "reading": true
+   },
+   {
+    "piece": "o",
+    "tx": "db282f9e542596fdfba1a3beedb61e622dffd2e33e4cacea5ff47126e80a36b7",
+    "reading": true
+   },
+   {
+    "piece": ":",
+    "tx": "f68e7c1b3c698a623d05fa4609009a2ac61728cf3304774d414a005dafd52fe2",
+    "reading": true
+   },
+   {
+    "piece": " ",
+    "tx": "4425b304214cba148506089097b69b21662ccc7d15a8909defec3d7dee75a966",
+    "reading": true
+   },
+   {
+    "piece": "n",
+    "tx": "dd8577fd4f5aed0b50401b43630995cb9f68aee49997bd79d4b3a7bc76889afd",
+    "reading": false
+   },
+   {
+    "piece": "o",
+    "tx": "0bb4fb79cbb112aaff098fca37ebdf4e3ff84b4043a1cce09f0334c1f6e77565",
+    "reading": false
+   },
+   {
+    "piece": "r",
+    "tx": "0ac479331849a4a0fc4b57524234b63bee5da846b71b867b79f02e31448409fa",
+    "reading": false
+   },
+   {
+    "piece": " ",
+    "tx": "efd14ca6454308b0752b5a3ad3cf2f735dca10bf3bc85595d273f0b55cb99b89",
+    "reading": false
+   },
+   {
+    "piece": "m",
+    "tx": "25b131d58ab3f2cdc53ad154bfdba6a5c4039181c0211ebc29804718c44f8b12",
+    "reading": false
+   },
+   {
+    "piece": "e",
+    "tx": "c5025b0262901828a59245907a664929a45165081b03ad2ea9d0a456d694fac7",
+    "reading": false
+   },
+   {
+    "piece": "n",
+    "tx": "74c57c2b1fa285d92f27db3f16ff0ea12207072aae8ecd4e55fcd7b6c551b173",
+    "reading": false
+   },
+   {
+    "piece": ",",
+    "tx": "a9c8346c1c687091919b59d75fdf74bbc40ffb92fde7ae3ae3aa45dc926b8fd2",
+    "reading": false
+   },
+   {
+    "piece": " ",
+    "tx": "8461161687b3597c0c7b1906985bb685d8770dd724116d92aa786820a96509b5",
+    "reading": false
+   },
+   {
+    "piece": "a",
+    "tx": "df13cc453c49f32d316877afdec2abee435e8637c1359595c50d9a06f81c50e4",
+    "reading": false
+   },
+   {
+    "piece": "n",
+    "tx": "32c5ae91ace7e1ef9d38d7582ecb1c926836a75bf36e5a47c9b70e48378c12b6",
+    "reading": false
+   },
+   {
+    "piece": "d",
+    "tx": "9361b6455e7cd411f2e5744931fc1366c7a43dc7e6d7ed3ba00a2cfc58189a93",
+    "reading": false
+   },
+   {
+    "piece": " ",
+    "tx": "4bef6ee4ed0194890be8aa87ca15b3e5622b16ffbdc0597fe8714be0e726f996",
+    "reading": false
+   },
+   {
+    "piece": "c",
+    "tx": "d2b6a73d96ebfd9ae24431dc0dfe704a1bd5eeec836168160e06ae619aade7ba",
+    "reading": false
+   },
+   {
+    "piece": "o",
+    "tx": "78efd1ee7fa00d5df4aa63721c4dbbe12f8b9c21c6bffc8aaf46bf14fcb84e81",
+    "reading": false
+   },
+   {
+    "piece": "m",
+    "tx": "65e604f2c39d05a66f08c39ac4cb1914fe3bec36f5b1892179e2f2aed4768c29",
+    "reading": false
+   },
+   {
+    "piece": "e",
+    "tx": "f6a4bcbebf6b3176de67034a485e27111eefcb430a54fbfa0bd3190d589639ee",
+    "reading": false
+   },
+   {
+    "piece": ":",
+    "tx": "40357c69eb63e3b721c067806862bc2ed2ff54f9be11848d61c06669b2f7c632",
+    "reading": false
+   },
+   {
+    "piece": "\n",
+    "tx": "9e35d69bc4ab51543d4680fdc201f40c5ca209ce3316b7e3ad9afb0a2a73689c",
+    "reading": false
+   },
+   {
+    "piece": "w",
+    "tx": "03cf52400dd5fbdf8d3db9473677cedcefb5db030ca532fe520d928c34d39f69",
+    "reading": false
+   },
+   {
+    "piece": "i",
+    "tx": "c67c8a65663add7d3c4cdb12b3ce30b7ef6150a14411576e21eb1cdaf95d2ea1",
+    "reading": false
+   },
+   {
+    "piece": "l",
+    "tx": "536cd97ec173082652b42eae76ae933fc16be5270e125b79855370166746fb51",
+    "reading": false
+   },
+   {
+    "piece": "l",
+    "tx": "e49e0a861a484be0f608862f4e9494dd54f1aa9e150bfc9dd1ebed4833916f72",
+    "reading": false
+   },
+   {
+    "piece": " ",
+    "tx": "a1ddf12220a8bc01e54c00cdf0b99eeda108ae45a38442e035c97eb9c1001f1b",
+    "reading": false
+   },
+   {
+    "piece": "t",
+    "tx": "358cc85e9f57d69a86b73fe4d8fc59ea1fcb7b8ac6a6705da586c1de2c763c6a",
+    "reading": false
+   },
+   {
+    "piece": "i",
+    "tx": "33f387bc7fb559abedd76a95b9dc9531ff2ab5ebc72b4c6b03ca390241da899c",
+    "reading": false
+   }
+  ]
+ },
+ {
+  "name": "Word-piece model",
+  "blurb": "Writes one word-piece per transaction: about two letters each. 256 pieces of vocabulary.",
+  "prompt": "romeo:",
+  "start": "59e094fdca424699797a35c61c55613abcbe3640214b881f6a6b935bd8154c8a",
+  "steps": [
+   {
+    "piece": "rome",
+    "tx": "6b8c4a182391a9fe3880c8a41f0791ec4f89c6afaab2a1068ddc6aed4b1ce4e3",
+    "reading": true
+   },
+   {
+    "piece": "o",
+    "tx": "a06ad283311d1e1da6fe73d179c145d70ac80d15fe66c35e2c3e620e2abcab38",
+    "reading": true
+   },
+   {
+    "piece": ":",
+    "tx": "6d20e64bd0c788046b4ff161c1ba07989c0432c458da2b2f8bee0dcbcaa23cfb",
+    "reading": true
+   },
+   {
+    "piece": "\n",
+    "tx": "9bf615d2deb0c2d290b6582016aca21db9daf6742bd91effa70ce2631652a775",
+    "reading": false
+   },
+   {
+    "piece": "h",
+    "tx": "afbf40b8665a8ae89a68900fccc35a2aa90aa24079850eb4fef7098e94775e40",
+    "reading": false
+   },
+   {
+    "piece": "a",
+    "tx": "275880f1e5d9d248fe10067a2090f4a7433780ca527f8d9151ee69d3b57319e3",
+    "reading": false
+   },
+   {
+    "piece": "ve",
+    "tx": "187fa936c01f522c8501a11429e7f9a396cdf4c5bab8ae376534138e96eef5e6",
+    "reading": false
+   },
+   {
+    "piece": " me",
+    "tx": "c22693d45f1b4561fbdb52b8b76d487fb57e4f0e2451ae67469e03a8711f0c63",
+    "reading": false
+   },
+   {
+    "piece": " so",
+    "tx": "e42acf869159c7347c1a469427afb57663ff94cabc6a339d50d09d7feb8197c8",
+    "reading": false
+   },
+   {
+    "piece": " i",
+    "tx": "729eb07f442bff38d6742055bd4cdb5c763d4d3242c99e27840c3181312f0d1a",
+    "reading": false
+   },
+   {
+    "piece": " k",
+    "tx": "e8359d692ce4709ea5e375f8972e43f2a7046178dc49040bae4ada912c112110",
+    "reading": false
+   },
+   {
+    "piece": "now",
+    "tx": "326222d5f51ee186a78b4a9005b4cf77451dcbe8018662a77bea8eb6810e4ce9",
+    "reading": false
+   },
+   {
+    "piece": "ing",
+    "tx": "d21d5fa5bfb6a36eb36136062e97acc60c3e76e53081ded06e2ae6198ca56c0d",
+    "reading": false
+   },
+   {
+    "piece": " up",
+    "tx": "0c89fd59880462be0038d43a5268ec415037b4918f69f99456d2e9c4998081b5",
+    "reading": false
+   },
+   {
+    "piece": "on",
+    "tx": "4eb49761ba80b96863edd7fedbe1cd496e95c82b3af32b89219c346e17337e34",
+    "reading": false
+   },
+   {
+    "piece": " ",
+    "tx": "da8ef16da0aac6f4b2a271cf958803051e67937a6f3827e0a4d3fcc45bef4fb7",
+    "reading": false
+   },
+   {
+    "piece": "qu",
+    "tx": "3686ec5c3cbce41a03cf2447587f84d4b5fa8ccfcf43008540eaa9ca33222ebb",
+    "reading": false
+   },
+   {
+    "piece": "i",
+    "tx": "f78298f8d9f635135226de11cdad29ac0e42ba0b3b0d642f564b89961ff9250b",
+    "reading": false
+   },
+   {
+    "piece": "ck",
+    "tx": "bdb867ebff0b4358a85219f509a05d67a56f7b96ecb8b4866a99e3806314b048",
+    "reading": false
+   },
+   {
+    "piece": "ing",
+    "tx": "0ede32ebf6b187ba0498c92035e8b662d5fc70a4494d600bfc18b6c8bb280720",
+    "reading": false
+   },
+   {
+    "piece": " the",
+    "tx": "9ff1bb4aa6842dfb73ac8fad1ef2bab0b2a6e3311080c2d486f36c9c5baef4c3",
+    "reading": false
+   },
+   {
+    "piece": " e",
+    "tx": "2fb953270ce920a4d0c0a721ea6c7810258139288a505af96c9270b15b6a626c",
+    "reading": false
+   },
+   {
+    "piece": "ar",
+    "tx": "a4340d1a8c2138754d23ea875a6ba33427ea72a76454ab659196a82bd040e665",
+    "reading": false
+   },
+   {
+    "piece": "l",
+    "tx": "82ea5ea0775567ba8e0137efe501bbbc24598a02d42d63493e91ddc426704d64",
+    "reading": false
+   },
+   {
+    "piece": "s",
+    "tx": "f366956519c739a87ceefaa9e8c0388a5361bb6e3505354cdf420349701be582",
+    "reading": false
+   },
+   {
+    "piece": ";",
+    "tx": "5a09864b4cb1c2ed69d699403562db795e751677ef3e0f594164fef620a959cb",
+    "reading": false
+   },
+   {
+    "piece": "\n",
+    "tx": "ff9434bfd3094f4e3c7180abbd2de975784d16b58498bf55df85565d94ca90d2",
+    "reading": false
+   },
+   {
+    "piece": "t",
+    "tx": "3b1dd9f9ec28419ea66df1a5785ddfa6c2515f252deb3120bf361c96df5e40c8",
+    "reading": false
+   },
+   {
+    "piece": "ake",
+    "tx": "e1ba1495f048626488aa91af365d1636fff50240ed7270fc5a0620105aec3fde",
+    "reading": false
+   },
+   {
+    "piece": " her",
+    "tx": "de2b75bf9f47fc3fad5caa795a906b62a13dbfe11b3a2fe24b6f4c438232daf7",
+    "reading": false
+   },
+   {
+    "piece": " bo",
+    "tx": "ff930d1a52105e48b71dced9d23ac454834a9ecbbeba52281fd65be45e3d70cd",
+    "reading": false
+   },
+   {
+    "piece": "th",
+    "tx": "6f951708b883e25c1a765dbffc95a39cf96fc474b957d939b1a91d091864e0f9",
+    "reading": false
+   }
+  ]
+ }
+]

@@ -23,9 +23,10 @@ const ROOT = path.resolve(HERE, "..");
 const NETWORK = "Preprod";
 const KOIOS = "https://preprod.koios.rest/api/v1";
 const EXPLORER = "https://preprod.cardanoscan.io/transaction/";
-const PY = process.env.LOVELACE_PY || "python";
+const PY = process.env.LOVELACE_PY || "F:/venvs/lovelace/Scripts/python.exe";
 const WALLET = path.join(HERE, "wallet.secret.json");
 let DEPLOY = path.join(HERE, "deployment.json");
+let FAST = false; // set by `step`: shorter polling; the step loop waits for the new state itself
 let EMU = null; // set by `emulate`: local emulated chain, no network
 const ADA = 1_000_000n;
 // the emulator's default limit (14M memory) is below mainnet's: use mainnet's real per-transaction limits
@@ -103,7 +104,7 @@ async function submit(lucid, tx, label) {
   // Lucid's Koios awaitTx chokes on Koios' tx_info shape; poll tx_status instead
   for (let i = 0; ; i++) {
     if (i > 120) throw new Error("not confirmed after 10 minutes: " + hash);
-    await new Promise((r) => setTimeout(r, 5000));
+    await new Promise((r) => setTimeout(r, FAST ? 2000 : 5000));
     try {
       const r = await fetch(`${KOIOS}/tx_status`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ _tx_hashes: [hash] }) });
       const [st] = await r.json();
@@ -111,7 +112,7 @@ async function submit(lucid, tx, label) {
     } catch {}
   }
   console.log(" confirmed");
-  await new Promise((r) => setTimeout(r, 8000)); // let the indexer catch up
+  if (!FAST) await new Promise((r) => setTimeout(r, 8000)); // let the indexer catch up
   return hash;
 }
 
@@ -278,15 +279,28 @@ async function cmdStart(prompt) {
 async function cmdStep(n) {
   const lucid = await connect();
   const s = scripts(JSON.parse(fs.readFileSync(DEPLOY, "utf8")));
+  FAST = !EMU;
+  // the weights and reference scripts never change: fetch them once
+  const { refs } = await chainState(lucid, s);
+  let last = null;
   for (let i = 0; i < n; i++) {
-    const { refs, copUtxo } = await chainState(lucid, s);
-    const [utxo] = await lucid.utxosAtWithUnit(s.brainAddr, s.brainUnit);
+    const t0 = Date.now();
+    // wait until the indexer shows the state our previous step created
+    let utxo;
+    for (let k = 0; ; k++) {
+      [utxo] = await lucid.utxosAtWithUnit(s.brainAddr, s.brainUnit);
+      if (!last || (utxo && utxo.txHash === last)) break;
+      if (k > 150) throw new Error("new state not visible after 5 minutes");
+      await new Promise((r) => setTimeout(r, 2000));
+    }
     if (!utxo) throw new Error("no generation running: use `start` first");
+    const [copUtxo] = await lucid.utxosAt(s.copAddr);
     const b = readBrain(utxo.datum);
     if (b.pos >= weights.ctx) return console.log("generation finished:", JSON.stringify(hexToText(b.text)));
     const nb = nextBrain(b, utxo.txHash);
     const tx = await stepTx(lucid, s, refs, copUtxo, utxo, nb);
-    await submit(lucid, tx, `step ${b.pos} -> ${JSON.stringify(hexToText(nb.text))}`);
+    last = await submit(lucid, tx, `step ${b.pos} -> ${JSON.stringify(hexToText(nb.text))}`);
+    if (FAST) console.log(`  (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
   }
 }
 

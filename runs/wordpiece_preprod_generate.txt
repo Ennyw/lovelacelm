@@ -1,0 +1,90 @@
+  start generation "romeo:": https://preprod.cardanoscan.io/transaction/59e094fdca424699797a35c61c55613abcbe3640214b881f6a6b935bd8154c8a
+  waiting for confirmation... confirmed
+  step 0 -> "rome": https://preprod.cardanoscan.io/transaction/6b8c4a182391a9fe3880c8a41f0791ec4f89c6afaab2a1068ddc6aed4b1ce4e3
+  waiting for confirmation... confirmed
+  step 1 -> "romeo": https://preprod.cardanoscan.io/transaction/a06ad283311d1e1da6fe73d179c145d70ac80d15fe66c35e2c3e620e2abcab38
+  waiting for confirmation... confirmed
+  step 2 -> "romeo:": https://preprod.cardanoscan.io/transaction/6d20e64bd0c788046b4ff161c1ba07989c0432c458da2b2f8bee0dcbcaa23cfb
+  waiting for confirmation... confirmed
+  step 3 -> "romeo:\n": https://preprod.cardanoscan.io/transaction/9bf615d2deb0c2d290b6582016aca21db9daf6742bd91effa70ce2631652a775
+  waiting for confirmation... confirmed
+  step 4 -> "romeo:\nh": https://preprod.cardanoscan.io/transaction/afbf40b8665a8ae89a68900fccc35a2aa90aa24079850eb4fef7098e94775e40
+  waiting for confirmation... confirmed
+  step 5 -> "romeo:\nha": https://preprod.cardanoscan.io/transaction/275880f1e5d9d248fe10067a2090f4a7433780ca527f8d9151ee69d3b57319e3
+  waiting for confirmation... confirmed
+  step 6 -> "romeo:\nhave": https://preprod.cardanoscan.io/transaction/187fa936c01f522c8501a11429e7f9a396cdf4c5bab8ae376534138e96eef5e6
+  waiting for confirmation... confirmed
+  step 7 -> "romeo:\nhave me": https://preprod.cardanoscan.io/transaction/c22693d45f1b4561fbdb52b8b76d487fb57e4f0e2451ae67469e03a8711f0c63
+  waiting for confirmation... confirmed
+  step 8 -> "romeo:\nhave me so": https://preprod.cardanoscan.io/transaction/e42acf869159c7347c1a469427afb57663ff94cabc6a339d50d09d7feb8197c8
+  waiting for confirmation... confirmed
+  step 9 -> "romeo:\nhave me so i": https://preprod.cardanoscan.io/transaction/729eb07f442bff38d6742055bd4cdb5c763d4d3242c99e27840c3181312f0d1a
+  waiting for confirmation...  (driver restarted with faster polling)
+  step 10 -> "romeo:\nhave me so i k": https://preprod.cardanoscan.io/transaction/e8359d692ce4709ea5e375f8972e43f2a7046178dc49040bae4ada912c112110
+  waiting for confirmation... confirmed
+  (56 s)
+  step 11 -> "romeo:\nhave me so i know": https://preprod.cardanoscan.io/transaction/326222d5f51ee186a78b4a9005b4cf77451dcbe8018662a77bea8eb6810e4ce9
+  waiting for confirmation... confirmed
+  (34 s)
+  step 12 -> "romeo:\nhave me so i knowing": https://preprod.cardanoscan.io/transaction/d21d5fa5bfb6a36eb36136062e97acc60c3e76e53081ded06e2ae6198ca56c0d
+  waiting for confirmation... confirmed
+  (53 s)
+  step 13 -> "romeo:\nhave me so i knowing up": https://preprod.cardanoscan.io/transaction/0c89fd59880462be0038d43a5268ec415037b4918f69f99456d2e9c4998081b5
+  waiting for confirmation... confirmed
+  (34 s)
+  step 14 -> "romeo:\nhave me so i knowing upon": https://preprod.cardanoscan.io/transaction/4eb49761ba80b96863edd7fedbe1cd496e95c82b3af32b89219c346e17337e34
+  waiting for confirmation... confirmed
+  (26 s)
+  step 15 -> "romeo:\nhave me so i knowing upon ": https://preprod.cardanoscan.io/transaction/da8ef16da0aac6f4b2a271cf958803051e67937a6f3827e0a4d3fcc45bef4fb7
+  waiting for confirmation... confirmed
+  (41 s)
+  step 16 -> "romeo:\nhave me so i knowing upon qu": https://preprod.cardanoscan.io/transaction/3686ec5c3cbce41a03cf2447587f84d4b5fa8ccfcf43008540eaa9ca33222ebb
+  waiting for confirmation... confirmed
+  (60 s)
+  step 17 -> "romeo:\nhave me so i knowing upon qui": https://preprod.cardanoscan.io/transaction/f78298f8d9f635135226de11cdad29ac0e42ba0b3b0d642f564b89961ff9250b
+  waiting for confirmation... confirmed
+  (56 s)
+  step 18 -> "romeo:\nhave me so i knowing upon quick": https://preprod.cardanoscan.io/transaction/bdb867ebff0b4358a85219f509a05d67a56f7b96ecb8b4866a99e3806314b048
+  waiting for confirmation... confirmed
+  (57 s)
+  step 19 -> "romeo:\nhave me so i knowing upon quicking": https://preprod.cardanoscan.io/transaction/0ede32ebf6b187ba0498c92035e8b662d5fc70a4494d600bfc18b6c8bb280720
+  waiting for confirmation... confirmed
+  (61 s)
+  step 20 -> "romeo:\nhave me so i knowing upon quicking the": https://preprod.cardanoscan.io/transaction/9ff1bb4aa6842dfb73ac8fad1ef2bab0b2a6e3311080c2d486f36c9c5baef4c3
+  waiting for confirmation... confirmed
+  (36 s)
+  step 21 -> "romeo:\nhave me so i knowing upon quicking the e": https://preprod.cardanoscan.io/transaction/2fb953270ce920a4d0c0a721ea6c7810258139288a505af96c9270b15b6a626c
+  waiting for confirmation... confirmed
+  (69 s)
+  step 22 -> "romeo:\nhave me so i knowing upon quicking the ear": https://preprod.cardanoscan.io/transaction/a4340d1a8c2138754d23ea875a6ba33427ea72a76454ab659196a82bd040e665
+  waiting for confirmation... confirmed
+  (21 s)
+  step 23 -> "romeo:\nhave me so i knowing upon quicking the earl": https://preprod.cardanoscan.io/transaction/82ea5ea0775567ba8e0137efe501bbbc24598a02d42d63493e91ddc426704d64
+  waiting for confirmation... confirmed
+  (58 s)
+  step 24 -> "romeo:\nhave me so i knowing upon quicking the earls": https://preprod.cardanoscan.io/transaction/f366956519c739a87ceefaa9e8c0388a5361bb6e3505354cdf420349701be582
+  waiting for confirmation... confirmed
+  (54 s)
+  step 25 -> "romeo:\nhave me so i knowing upon quicking the earls;": https://preprod.cardanoscan.io/transaction/5a09864b4cb1c2ed69d699403562db795e751677ef3e0f594164fef620a959cb
+  waiting for confirmation... confirmed
+  (14 s)
+  step 26 -> "romeo:\nhave me so i knowing upon quicking the earls;\n": https://preprod.cardanoscan.io/transaction/ff9434bfd3094f4e3c7180abbd2de975784d16b58498bf55df85565d94ca90d2
+  waiting for confirmation... confirmed
+  (16 s)
+  step 27 -> "romeo:\nhave me so i knowing upon quicking the earls;\nt": https://preprod.cardanoscan.io/transaction/3b1dd9f9ec28419ea66df1a5785ddfa6c2515f252deb3120bf361c96df5e40c8
+  waiting for confirmation... confirmed
+  (41 s)
+  step 28 -> "romeo:\nhave me so i knowing upon quicking the earls;\ntake": https://preprod.cardanoscan.io/transaction/e1ba1495f048626488aa91af365d1636fff50240ed7270fc5a0620105aec3fde
+  waiting for confirmation... confirmed
+  (89 s)
+  step 29 -> "romeo:\nhave me so i knowing upon quicking the earls;\ntake her": https://preprod.cardanoscan.io/transaction/de2b75bf9f47fc3fad5caa795a906b62a13dbfe11b3a2fe24b6f4c438232daf7
+  waiting for confirmation... confirmed
+  (28 s)
+  step 30 -> "romeo:\nhave me so i knowing upon quicking the earls;\ntake her bo": https://preprod.cardanoscan.io/transaction/ff930d1a52105e48b71dced9d23ac454834a9ecbbeba52281fd65be45e3d70cd
+  waiting for confirmation... confirmed
+  (14 s)
+  step 31 -> "romeo:\nhave me so i knowing upon quicking the earls;\ntake her both": https://preprod.cardanoscan.io/transaction/6f951708b883e25c1a765dbffc95a39cf96fc474b957d939b1a91d091864e0f9
+  waiting for confirmation... confirmed
+  (40 s)
+generation finished: "romeo:\nhave me so i knowing upon quicking the earls;\ntake her both"
+exit 0
