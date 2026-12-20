@@ -2,11 +2,20 @@
 
 [![CI](https://github.com/Ennyw/lovelacelm/actions/workflows/ci.yml/badge.svg)](https://github.com/Ennyw/lovelacelm/actions/workflows/ci.yml) [![MIT licence](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) ![Network: Cardano Preprod](https://img.shields.io/badge/network-Cardano%20Preprod-0033ad.svg)
 
-A tiny language model whose weights **and** inference run on Cardano. Every token it writes is one transaction, and the network rejects any token the model didn't actually compute.
+Language models whose every word is checked by Cardano. Two versions:
 
-[![Watch the 47-second film](media/launch-film.jpg)](media/launch-film.mp4)
+- **[LovelaceLM ZK](zk/)** (new): 1.6 million weights, trained on children's stories. It writes 14 words per transaction, each batch with a zero-knowledge proof that a Plutus contract verifies on-chain.
+- **LovelaceLM** (the original): about 30k weights, trained on Shakespeare. Weights **and** inference run on-chain, every multiplication, with no proof shortcut. One token per transaction.
 
-It is a bad writer, by design: a one-layer transformer with about 30k parameters, trained for minutes on Shakespeare. The point is where it runs, with no oracle, no server and no proof shortcut. Anyone can re-check every token it has ever written.
+[![Watch the film](media/zk-film.jpg)](media/zk-film.mp4)
+
+> once upon a time, there was a little dragon who loved shiny coins. he was so happy, he would sit on a bush and drink milk from the sunset. one day, he decided to send the bubble to the ground. the bush was so strong that it could get rid of fights. the bull wanted to fill it with the paint, but the blocks were too heavy. the blocks fell down and broke.
+>
+> LovelaceLM ZK on Cardano Preprod, every word proven. [The transactions](zk/README.md#proof-on-preprod).
+
+The original wrote *romeo: nor men, and come:*. The ZK version is about 100 times bigger, because the chain checks a proof instead of redoing the maths: a step uses a quarter of one transaction's CPU budget. Both are small, and both are honest: anyone can re-check every word they have ever written. ([The original's film](media/launch-film.mp4).)
+
+The rest of this page is about the original. The ZK version is documented in [`zk/`](zk/).
 
 ## How it works
 
@@ -89,7 +98,8 @@ web/                           the wallet site: chain.js (transactions), model.j
 site/                          deployable output: built page, relay function, media, run data
 runs/                          logs of every Preprod and emulator run
 bench/                         early cost benchmarks
-media/                         the launch film
+zk/                            LovelaceLM ZK: training, circuit, contract, Preprod driver
+media/                         the films
 FINDINGS.md                    measurements and decisions, in order
 ```
 

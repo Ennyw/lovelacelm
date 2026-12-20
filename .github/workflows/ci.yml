@@ -32,6 +32,26 @@ jobs:
           hashes plutus.json > built.txt
           diff committed.txt built.txt
 
+  zk-contract:
+    name: ZK contract (real proofs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aiken-lang/setup-aiken@v1
+        with:
+          version: v1.1.24
+      - name: Contract tests with real Groth16 proofs
+        working-directory: zk/aiken
+        run: aiken check
+      - name: Compiled contract matches the committed one
+        working-directory: zk/aiken
+        run: |
+          hashes() { python3 -c 'import json,sys; [print(v["title"], v["hash"]) for v in json.load(open(sys.argv[1]))["validators"]]' "$1"; }
+          hashes plutus.json > committed.txt
+          aiken build
+          hashes plutus.json > built.txt
+          diff committed.txt built.txt
+
   web-model:
     name: Browser step matches Python reference
     runs-on: ubuntu-latest

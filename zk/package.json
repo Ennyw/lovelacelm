@@ -1,0 +1,1 @@
+{ "name": "lovelacelm-zk", "private": true, "type": "module", "dependencies": { "snarkjs": "0.8.1", "@lucid-evolution/lucid": "^0.8.9" } }

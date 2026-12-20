@@ -9,3 +9,7 @@ web/node_modules/
 web/golden.json
 site/assets/
 site/index.html
+zk/work/
+zk/check*.json
+zk/t_*.txt
+zk/*.wtns
