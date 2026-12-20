@@ -1,6 +1,8 @@
-"""Download the published weights from Preprod and check them against the model: verify_weights.py deployment.json"""
-import hashlib, json, sys, urllib.request
-dep = json.load(open(sys.argv[1])); b2 = lambda b: hashlib.blake2b(b, digest_size=32).digest(); parts = {}
+"""Download the published weights from Preprod and check them against the model: verify_weights.py [deployment.json]"""
+import hashlib, json, os, sys, urllib.request
+DEP = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else None
+os.chdir(os.path.dirname(os.path.abspath(__file__)))   # the model files sit next to this script; run it from anywhere
+dep = json.load(open(DEP or "deployment.json")); b2 = lambda b: hashlib.blake2b(b, digest_size=32).digest(); parts = {}
 for k in range(0, len(dep["weights"]), 40):
     req = urllib.request.Request("https://preprod.koios.rest/api/v1/tx_metadata", json.dumps({"_tx_hashes": dep["weights"][k:k + 40]}).encode(), {"content-type": "application/json", "user-agent": "lovelacelm-zk"})
     for m in json.load(urllib.request.urlopen(req)):

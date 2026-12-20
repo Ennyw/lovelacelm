@@ -6,12 +6,14 @@ For every step it reads, from Cardano Preprod itself (via the free Koios API):
 Then it replays the integer model locally with the dice the contract derives from that ID, and checks that
 the new words, the number of words read and the memory fingerprint are exactly what the chain stored.
 Run verify_weights.py too: it checks that the committed model (quant.npz) is the one published on chain."""
-import hashlib, json, sys, urllib.request
+import hashlib, json, os, sys, urllib.request
+DEP = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else None
+os.chdir(os.path.dirname(os.path.abspath(__file__)))   # the model files sit next to this script; run it from anywhere
 from circuit import Run, T
 from intmodel import Int
 from story import rand
 
-dep = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "deployment.json"))
+dep = json.load(open(DEP or "deployment.json"))
 def post(ep, body):
     r = urllib.request.Request(f"https://preprod.koios.rest/api/v1/{ep}", json.dumps(body).encode(), {"content-type": "application/json", "user-agent": "lovelacelm-zk"})
     return json.load(urllib.request.urlopen(r))
