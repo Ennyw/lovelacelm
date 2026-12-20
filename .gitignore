@@ -1,0 +1,7 @@
+node_modules/
+**/build/
+wallet.secret.json
+deployment.emu.json
+deployment.partial.json
+*.bak
+__pycache__/

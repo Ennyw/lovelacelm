@@ -1,0 +1,73 @@
+{
+  "seed": 3711770226,
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "kind": {
+      "unit": 5,
+      "property": 0
+    }
+  },
+  "modules": [
+    {
+      "name": "llm_model",
+      "summary": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "kind": {
+          "unit": 5,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "live_step_first_char",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 5099296,
+            "cpu": 3157884348
+          }
+        },
+        {
+          "title": "live_step_last_position",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6275850,
+            "cpu": 3849023460
+          }
+        },
+        {
+          "title": "live_generate_romeo",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 62648289,
+            "cpu": 39109890791
+          }
+        },
+        {
+          "title": "live_half_a_last",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2750832,
+            "cpu": 1698656158
+          }
+        },
+        {
+          "title": "live_half_b_last",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 3634803,
+            "cpu": 2173230155
+          }
+        }
+      ]
+    }
+  ]
+}

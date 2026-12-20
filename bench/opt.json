@@ -1,0 +1,55 @@
+{
+  "seed": 170931589,
+  "summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "kind": {
+      "unit": 3,
+      "property": 0
+    }
+  },
+  "modules": [
+    {
+      "name": "lovelace_opt",
+      "summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "kind": {
+          "unit": 3,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "opt_step_first_char",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 3180754,
+            "cpu": 3419560960
+          }
+        },
+        {
+          "title": "opt_step_last_position",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 4417182,
+            "cpu": 4116022354
+          }
+        },
+        {
+          "title": "opt_generate_romeo",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 40961935,
+            "cpu": 42520855409
+          }
+        }
+      ]
+    }
+  ]
+}

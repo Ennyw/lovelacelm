@@ -1,0 +1,27 @@
+weight policy: 0c294b7b6f6ec9bbcf89971d955ab9a1d5e14478cc8d0343a1a1a536 
+brain: cf3aaff282e53ff6fde98369f0103ee196311f4a9b58224bcdfcd885 
+cop:   1ad1b3c300b8c07249c6291f3ad43fb3c10591815e4d7c6a1d70063d
+  mint weight tokens: 5f111ea65981a1f5... (731 bytes)
+  weights a0 (10834 bytes): 1b36cbfea7432d16... (11216 bytes)
+  weights a1 (10582 bytes): 6b13c34cd42f6f8d... (10960 bytes)
+  weights a2 (5292 bytes): 15729c64566e1879... (5666 bytes)
+  weights b0 (10582 bytes): 0fb26cd323a2dbe8... (10952 bytes)
+  weights b1 (10582 bytes): d22251a64e62cc94... (10948 bytes)
+  weights b2 (10582 bytes): 763daf795beefcdf... (10944 bytes)
+  weights b3 (10584 bytes): 1ee0d1c3842392b9... (10942 bytes)
+  weights b4 (8468 bytes): a8906b401e24f21f... (8822 bytes)
+  weights b5 (8468 bytes): 32b48818a806f081... (8818 bytes)
+  weights b6 (8468 bytes): 2f16333cec7bf3b5... (8781 bytes)
+  reference script brain (14590 bytes): 596e82f1650a9988... (14875 bytes)
+  reference script cop (15376 bytes): bdad826ed0e73d80... (15661 bytes)
+  cop UTxO: 5c04a19f165f61e8... (266 bytes)
+deployed; saved driver/deployment.emu.json
+  start generation "romeo: ": eb5aad7bbf8f5975... (621 bytes)
+  step 0 -> "rome": e5ba224ea0d46bb0... (1420 bytes)
+  step 1 -> "romeo": 09ecf9ee9b48c384... (1700 bytes)
+  step 2 -> "romeo:": 6af2a73fabf54522... (1975 bytes)
+  step 3 -> "romeo: ": 139c8d2fbe232be5... (2246 bytes)
+  rejected as expected: wrong next word-piece
+  rejected as expected: tampered memory
+  rejected as expected: edited text
+  honest step still accepted: "romeo:  me"

@@ -1,0 +1,24 @@
+weight policy: 66bd5a88eb3f7581b7fe479c9fe63ffdad62288c8ba860adfd9e3b0b 
+brain: 7bb08965721ac5d0af765a916a8d68eaa050aea86601f33a6c95fcfc 
+cop:   341e568d1842c451ce5ada1d24d2ec8965ad5d78b3beec0e238c4007
+  mint weight tokens: https://preprod.cardanoscan.io/transaction/6e0009139e041f473faca72cfcde91829b51c1531bbc0d41888b00d4f772ec5e
+
+  weights a0 (11080 bytes): https://preprod.cardanoscan.io/transaction/3db427028ec5866f91df5700067d5c9294cdf2cac34b1f56ac8d40b36de0f972
+
+  weights a1 (8466 bytes): https://preprod.cardanoscan.io/transaction/9e2518081e76a727a83e5cf639ce198460eb173975b59df1ef50b47af1cd30b2
+
+  weights b0 (10582 bytes): https://preprod.cardanoscan.io/transaction/96bc5e706cd907de339a4d97d0dd4db9f5e7dadebd7b204e22261553b467022e
+
+  weights b1 (10582 bytes): https://preprod.cardanoscan.io/transaction/f2e6937e225ae30530cf0f6f454037601e6db9065ab1cfc0a7115db813f821a2
+
+  weights b2 (10582 bytes): https://preprod.cardanoscan.io/transaction/2999bba93e5cc1c9bbfa5afcd9f3b10cbf950bf2bee59866cde80f1b529e3ad5
+
+  weights b3 (7276 bytes): https://preprod.cardanoscan.io/transaction/da2d248bd6a45509f1e440b69fe4846ba4da0fe7c6cc47ec02d6c78f8b2a9d50
+
+  reference script brain (13439 bytes): https://preprod.cardanoscan.io/transaction/c4f98c9946fe00ece4d9d90e7dbb989c4f39373a26f86e4040a8385715163301
+
+  reference script cop (14554 bytes): https://preprod.cardanoscan.io/transaction/39710271a64df3fb4b7f69fc05e5d8076587813f4078b3300b5122430fe22392
+
+  cop UTxO: https://preprod.cardanoscan.io/transaction/610e63a68593fecc75c48b959b83da20829463ace91997d777c588d747784cc6
+
+deployed; saved driver/deployment.json

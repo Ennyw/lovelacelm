@@ -1,0 +1,34 @@
+  start generation "romeo: ": https://preprod.cardanoscan.io/transaction/2b54606f05ad2a7c2eec9a925e654ee96873dbe696565ddf6a8b5826d2ea0a32
+  step 0 -> "ro": https://preprod.cardanoscan.io/transaction/bd84cdaaaab36f24fcb146293c4ad6b3026fa2fae9437b09415ae5940790ca59
+  step 1 -> "rom": https://preprod.cardanoscan.io/transaction/f4287bca68ad9119650ce162cca6ca8e421870ba635dbbeb6305b4c588441fa7
+  step 2 -> "rome": https://preprod.cardanoscan.io/transaction/a163e75a852e2a6736a93560e95dc8c63388bc51aabe43c5e6387dc89a7106c5
+  step 3 -> "romeo": https://preprod.cardanoscan.io/transaction/db282f9e542596fdfba1a3beedb61e622dffd2e33e4cacea5ff47126e80a36b7
+  step 4 -> "romeo:": https://preprod.cardanoscan.io/transaction/f68e7c1b3c698a623d05fa4609009a2ac61728cf3304774d414a005dafd52fe2
+  step 5 -> "romeo: ": https://preprod.cardanoscan.io/transaction/4425b304214cba148506089097b69b21662ccc7d15a8909defec3d7dee75a966
+  step 6 -> "romeo: n": https://preprod.cardanoscan.io/transaction/dd8577fd4f5aed0b50401b43630995cb9f68aee49997bd79d4b3a7bc76889afd
+  step 7 -> "romeo: no": https://preprod.cardanoscan.io/transaction/0bb4fb79cbb112aaff098fca37ebdf4e3ff84b4043a1cce09f0334c1f6e77565
+  step 8 -> "romeo: nor": https://preprod.cardanoscan.io/transaction/0ac479331849a4a0fc4b57524234b63bee5da846b71b867b79f02e31448409fa
+  step 9 -> "romeo: nor ": https://preprod.cardanoscan.io/transaction/efd14ca6454308b0752b5a3ad3cf2f735dca10bf3bc85595d273f0b55cb99b89
+  step 10 -> "romeo: nor m": https://preprod.cardanoscan.io/transaction/25b131d58ab3f2cdc53ad154bfdba6a5c4039181c0211ebc29804718c44f8b12
+  step 11 -> "romeo: nor me": https://preprod.cardanoscan.io/transaction/c5025b0262901828a59245907a664929a45165081b03ad2ea9d0a456d694fac7
+  step 12 -> "romeo: nor men": https://preprod.cardanoscan.io/transaction/74c57c2b1fa285d92f27db3f16ff0ea12207072aae8ecd4e55fcd7b6c551b173
+  step 13 -> "romeo: nor men,": https://preprod.cardanoscan.io/transaction/a9c8346c1c687091919b59d75fdf74bbc40ffb92fde7ae3ae3aa45dc926b8fd2
+  step 14 -> "romeo: nor men, ": https://preprod.cardanoscan.io/transaction/8461161687b3597c0c7b1906985bb685d8770dd724116d92aa786820a96509b5
+  step 15 -> "romeo: nor men, a": https://preprod.cardanoscan.io/transaction/df13cc453c49f32d316877afdec2abee435e8637c1359595c50d9a06f81c50e4
+  step 16 -> "romeo: nor men, an": https://preprod.cardanoscan.io/transaction/32c5ae91ace7e1ef9d38d7582ecb1c926836a75bf36e5a47c9b70e48378c12b6
+  step 17 -> "romeo: nor men, and": https://preprod.cardanoscan.io/transaction/9361b6455e7cd411f2e5744931fc1366c7a43dc7e6d7ed3ba00a2cfc58189a93
+  step 18 -> "romeo: nor men, and ": https://preprod.cardanoscan.io/transaction/4bef6ee4ed0194890be8aa87ca15b3e5622b16ffbdc0597fe8714be0e726f996
+  step 19 -> "romeo: nor men, and c": https://preprod.cardanoscan.io/transaction/d2b6a73d96ebfd9ae24431dc0dfe704a1bd5eeec836168160e06ae619aade7ba
+  step 20 -> "romeo: nor men, and co": https://preprod.cardanoscan.io/transaction/78efd1ee7fa00d5df4aa63721c4dbbe12f8b9c21c6bffc8aaf46bf14fcb84e81
+  step 21 -> "romeo: nor men, and com": https://preprod.cardanoscan.io/transaction/65e604f2c39d05a66f08c39ac4cb1914fe3bec36f5b1892179e2f2aed4768c29
+  step 22 -> "romeo: nor men, and come": https://preprod.cardanoscan.io/transaction/f6a4bcbebf6b3176de67034a485e27111eefcb430a54fbfa0bd3190d589639ee
+  step 23 -> "romeo: nor men, and come:": https://preprod.cardanoscan.io/transaction/40357c69eb63e3b721c067806862bc2ed2ff54f9be11848d61c06669b2f7c632
+  step 24 -> "romeo: nor men, and come:\n": https://preprod.cardanoscan.io/transaction/9e35d69bc4ab51543d4680fdc201f40c5ca209ce3316b7e3ad9afb0a2a73689c
+  step 25 -> "romeo: nor men, and come:\nw": https://preprod.cardanoscan.io/transaction/03cf52400dd5fbdf8d3db9473677cedcefb5db030ca532fe520d928c34d39f69
+  step 26 -> "romeo: nor men, and come:\nwi": https://preprod.cardanoscan.io/transaction/c67c8a65663add7d3c4cdb12b3ce30b7ef6150a14411576e21eb1cdaf95d2ea1
+  step 27 -> "romeo: nor men, and come:\nwil": https://preprod.cardanoscan.io/transaction/536cd97ec173082652b42eae76ae933fc16be5270e125b79855370166746fb51
+  step 28 -> "romeo: nor men, and come:\nwill": https://preprod.cardanoscan.io/transaction/e49e0a861a484be0f608862f4e9494dd54f1aa9e150bfc9dd1ebed4833916f72
+  step 29 -> "romeo: nor men, and come:\nwill ": https://preprod.cardanoscan.io/transaction/a1ddf12220a8bc01e54c00cdf0b99eeda108ae45a38442e035c97eb9c1001f1b
+  step 30 -> "romeo: nor men, and come:\nwill t": https://preprod.cardanoscan.io/transaction/358cc85e9f57d69a86b73fe4d8fc59ea1fcb7b8ac6a6705da586c1de2c763c6a
+  step 31 -> "romeo: nor men, and come:\nwill ti": https://preprod.cardanoscan.io/transaction/33f387bc7fb559abedd76a95b9dc9531ff2ab5ebc72b4c6b03ca390241da899c
+generation finished: "romeo: nor men, and come:\nwill ti"

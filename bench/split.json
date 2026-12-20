@@ -1,0 +1,73 @@
+{
+  "seed": 3207545282,
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "kind": {
+      "unit": 5,
+      "property": 0
+    }
+  },
+  "modules": [
+    {
+      "name": "lovelace_split",
+      "summary": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "kind": {
+          "unit": 5,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "split_step_first_char",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 3250560,
+            "cpu": 2071091092
+          }
+        },
+        {
+          "title": "split_step_last_position",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 4486988,
+            "cpu": 2767552486
+          }
+        },
+        {
+          "title": "split_generate_romeo",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 41737441,
+            "cpu": 26325343301
+          }
+        },
+        {
+          "title": "split_half_a_last",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2688756,
+            "cpu": 1521379628
+          }
+        },
+        {
+          "title": "split_half_b_last",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1898217,
+            "cpu": 1267467711
+          }
+        }
+      ]
+    }
+  ]
+}

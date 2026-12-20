@@ -1,0 +1,100 @@
+{
+  "seed": 2945260738,
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "kind": {
+      "unit": 8,
+      "property": 0
+    }
+  },
+  "modules": [
+    {
+      "name": "costs",
+      "summary": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "kind": {
+          "unit": 8,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "baseline",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 200,
+            "cpu": 16100
+          }
+        },
+        {
+          "title": "dot_16",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 74873,
+            "cpu": 23406179
+          }
+        },
+        {
+          "title": "dot_64",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 287993,
+            "cpu": 91292435
+          }
+        },
+        {
+          "title": "dot_256",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1140473,
+            "cpu": 362837459
+          }
+        },
+        {
+          "title": "matvec_16x16",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1263166,
+            "cpu": 398247662
+          }
+        },
+        {
+          "title": "matvec_32x32",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 4796780,
+            "cpu": 1519267470
+          }
+        },
+        {
+          "title": "matvec_64x16",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 5018926,
+            "cpu": 1581363374
+          }
+        },
+        {
+          "title": "matvec_16x64",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 4671283,
+            "cpu": 1483886078
+          }
+        }
+      ]
+    }
+  ]
+}

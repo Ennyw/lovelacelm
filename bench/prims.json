@@ -1,0 +1,244 @@
+{
+  "seed": 2455992808,
+  "summary": {
+    "total": 24,
+    "passed": 24,
+    "failed": 0,
+    "kind": {
+      "unit": 24,
+      "property": 0
+    }
+  },
+  "modules": [
+    {
+      "name": "prims",
+      "summary": {
+        "total": 24,
+        "passed": 24,
+        "failed": 0,
+        "kind": {
+          "unit": 24,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "prim_b2i_128",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 5523,
+            "cpu": 3035627
+          }
+        },
+        {
+          "title": "prim_i2b_128",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6249,
+            "cpu": 4946182
+          }
+        },
+        {
+          "title": "prim_and_128",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 11439,
+            "cpu": 2721778
+          }
+        },
+        {
+          "title": "prim_shift_128",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 5733,
+            "cpu": 1630096
+          }
+        },
+        {
+          "title": "prim_divpow_128",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 5938,
+            "cpu": 3285190
+          }
+        },
+        {
+          "title": "prim_mulsmall_128",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 5940,
+            "cpu": 3198365
+          }
+        },
+        {
+          "title": "prim_b2i_1024",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 5635,
+            "cpu": 11969531
+          }
+        },
+        {
+          "title": "prim_i2b_1024",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6473,
+            "cpu": 18112342
+          }
+        },
+        {
+          "title": "prim_and_1024",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 11551,
+            "cpu": 2883618
+          }
+        },
+        {
+          "title": "prim_shift_1024",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 5845,
+            "cpu": 2631600
+          }
+        },
+        {
+          "title": "prim_divpow_1024",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6162,
+            "cpu": 13438102
+          }
+        },
+        {
+          "title": "prim_mulsmall_1024",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6164,
+            "cpu": 12190397
+          }
+        },
+        {
+          "title": "prim_b2i_4096",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6019,
+            "cpu": 90406523
+          }
+        },
+        {
+          "title": "prim_i2b_4096",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 7241,
+            "cpu": 123059158
+          }
+        },
+        {
+          "title": "prim_and_4096",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 11935,
+            "cpu": 3438498
+          }
+        },
+        {
+          "title": "prim_shift_4096",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6229,
+            "cpu": 6065328
+          }
+        },
+        {
+          "title": "prim_divpow_4096",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6930,
+            "cpu": 106910998
+          }
+        },
+        {
+          "title": "prim_mulsmall_4096",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6932,
+            "cpu": 90826685
+          }
+        },
+        {
+          "title": "prim_b2i_8192",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6531,
+            "cpu": 310135931
+          }
+        },
+        {
+          "title": "prim_i2b_8192",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 8265,
+            "cpu": 407036374
+          }
+        },
+        {
+          "title": "prim_and_8192",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 12447,
+            "cpu": 4178338
+          }
+        },
+        {
+          "title": "prim_shift_8192",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 6741,
+            "cpu": 10643632
+          }
+        },
+        {
+          "title": "prim_divpow_8192",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 7954,
+            "cpu": 372837142
+          }
+        },
+        {
+          "title": "prim_mulsmall_8192",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 7956,
+            "cpu": 310821821
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "seed": 1110711015,
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "kind": {
+      "unit": 5,
+      "property": 0
+    }
+  },
+  "modules": [
+    {
+      "name": "lovelace_simd",
+      "summary": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "kind": {
+          "unit": 5,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "simd_step_first_char",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2984755,
+            "cpu": 1650256469
+          }
+        },
+        {
+          "title": "simd_step_last_position",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 4208783,
+            "cpu": 2344733863
+          }
+        },
+        {
+          "title": "simd_generate_romeo",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 38499541,
+            "cpu": 21265947541
+          }
+        },
+        {
+          "title": "simd_half_a_last",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 2550660,
+            "cpu": 1349162838
+          }
+        },
+        {
+          "title": "simd_half_b_last",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 1669708,
+            "cpu": 1002721878
+          }
+        }
+      ]
+    }
+  ]
+}

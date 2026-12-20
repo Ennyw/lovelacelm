@@ -1,0 +1,55 @@
+{
+  "seed": 877578225,
+  "summary": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "kind": {
+      "unit": 3,
+      "property": 0
+    }
+  },
+  "modules": [
+    {
+      "name": "parts",
+      "summary": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "kind": {
+          "unit": 3,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "attend_32x16",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 479794,
+            "cpu": 264058851
+          }
+        },
+        {
+          "title": "rmsnorm_32",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 261026,
+            "cpu": 87291664
+          }
+        },
+        {
+          "title": "cache_push_2kb",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 12785,
+            "cpu": 2937318
+          }
+        }
+      ]
+    }
+  ]
+}

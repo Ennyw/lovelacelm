@@ -1,0 +1,82 @@
+{
+  "seed": 2123977620,
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "kind": {
+      "unit": 6,
+      "property": 0
+    }
+  },
+  "modules": [
+    {
+      "name": "packed",
+      "summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "kind": {
+          "unit": 6,
+          "property": 0
+        }
+      },
+      "tests": [
+        {
+          "title": "packed_16x16",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 163903,
+            "cpu": 83987653
+          }
+        },
+        {
+          "title": "packed_32x32",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 302672,
+            "cpu": 252333130
+          }
+        },
+        {
+          "title": "packed_16x64",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 166933,
+            "cpu": 200179447
+          }
+        },
+        {
+          "title": "packed_64x16",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 591221,
+            "cpu": 370588954
+          }
+        },
+        {
+          "title": "packed_24x80",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 235260,
+            "cpu": 482827899
+          }
+        },
+        {
+          "title": "packed_mlp_16_64_16",
+          "status": "pass",
+          "on_failure": "fail_immediately",
+          "execution_units": {
+            "mem": 760702,
+            "cpu": 569791787
+          }
+        }
+      ]
+    }
+  ]
+}

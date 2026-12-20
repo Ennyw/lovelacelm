@@ -1,0 +1,356 @@
+// LovelaceLM testnet driver (Cardano Preprod; free Koios public API, no key).
+//
+//   node lovelace.mjs wallet            create a local TEST wallet (prints the address to fund from the faucet)
+//   node lovelace.mjs status            balance + deployment + current generation
+//   node lovelace.mjs deploy            weight tokens, weight datums, reference scripts, cop UTxO
+//   node lovelace.mjs start "romeo: "   mint a generation token with an empty-memory genesis state
+//   node lovelace.mjs step [n]          run n model steps on-chain (default 1)
+//   node lovelace.mjs dryrun "romeo: "  build + evaluate the txs locally without submitting (needs a deployment)
+//
+// Testnet only: this script refuses to run against mainnet.
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import {
+  Lucid, Koios, Data, Constr, applyParamsToScript, applyDoubleCborEncoding,
+  validatorToAddress, validatorToScriptHash, mintingPolicyToId, generateSeedPhrase,
+  fromText, toUnit, Emulator, generateEmulatorAccount, PROTOCOL_PARAMETERS_DEFAULT,
+} from "@lucid-evolution/lucid";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "..");
+const NETWORK = "Preprod";
+const KOIOS = "https://preprod.koios.rest/api/v1";
+const EXPLORER = "https://preprod.cardanoscan.io/transaction/";
+const PY = process.env.LOVELACE_PY || "python";
+const WALLET = path.join(HERE, "wallet.secret.json");
+let DEPLOY = path.join(HERE, "deployment.json");
+let EMU = null; // set by `emulate`: local emulated chain, no network
+const ADA = 1_000_000n;
+// the emulator's default limit (14M memory) is below mainnet's: use mainnet's real per-transaction limits
+const MAINNET_PP = { ...PROTOCOL_PARAMETERS_DEFAULT, maxTxExMem: 16_500_000n, maxTxExSteps: 10_000_000_000n };
+
+const blueprint = JSON.parse(fs.readFileSync(path.join(ROOT, "onchain_ai", "plutus.json"), "utf8"));
+const weights = JSON.parse(fs.readFileSync(path.join(ROOT, "model", "weights_data.json"), "utf8"));
+const code = (title) => blueprint.validators.find((v) => v.title === title).compiledCode;
+const v3 = (cbor) => ({ type: "PlutusV3", script: applyDoubleCborEncoding(cbor) });
+const chunks = [...weights.groups.A, ...weights.groups.B];
+const pieces = weights.pieces;
+const pieceHex = (t) => Buffer.from(pieces[t], "latin1").toString("hex");
+// word-piece (BPE) encoding, identical to model/bpe.py
+const RANK = new Map(weights.merges.map(([a, b], r) => [a + "\u0000" + b, r]));
+function bpe(text) {
+  const out = [];
+  for (const w of text.match(/ ?[a-z']+| ?[^a-z' \n]+|\n| /g) ?? []) {
+    let s = [...w];
+    while (s.length > 1) {
+      let best = Infinity, bi = -1;
+      for (let i = 0; i < s.length - 1; i++) {
+        const r = RANK.get(s[i] + "\u0000" + s[i + 1]);
+        if (r !== undefined && r < best) { best = r; bi = i; }
+      }
+      if (bi < 0) break;
+      s = [...s.slice(0, bi), s[bi] + s[bi + 1], ...s.slice(bi + 2)];
+    }
+    for (const p of s) out.push(pieces.indexOf(p));
+  }
+  return out;
+}
+
+function scripts(dep) {
+  const vault = v3(code("lovelace_live.vault.spend"));
+  const brain = v3(applyParamsToScript(code("lovelace_live.brain.spend"), [dep.wpolicy]));
+  const brainHash = validatorToScriptHash(brain);
+  const cop = v3(applyParamsToScript(code("lovelace_live.cop.spend"), [brainHash, dep.wpolicy]));
+  const copHash = validatorToScriptHash(cop);
+  return {
+    vault, brain, cop, brainHash, copHash,
+    vaultAddr: validatorToAddress(NETWORK, vault),
+    brainAddr: validatorToAddress(NETWORK, brain),
+    copAddr: validatorToAddress(NETWORK, cop),
+    brainUnit: toUnit(brainHash, fromText("brain")),
+  };
+}
+
+async function connect() {
+  if (EMU) return EMU.lucid;
+  if (!fs.existsSync(WALLET)) throw new Error("no wallet yet: run `node lovelace.mjs wallet` first");
+  const lucid = await Lucid(new Koios(KOIOS), NETWORK);
+  lucid.selectWallet.fromSeed(JSON.parse(fs.readFileSync(WALLET, "utf8")).seed);
+  const addr = await lucid.wallet().address();
+  if (!addr.startsWith("addr_test")) throw new Error("refusing: not a testnet address");
+  return lucid;
+}
+
+const minAda = (datumBytes, scriptBytes = 0) => 4310n * BigInt(datumBytes + scriptBytes + 400) + 1n * ADA;
+
+async function submit(lucid, tx, label) {
+  const signed = await tx.sign.withWallet().complete();
+  const hash = await signed.submit();
+  if (process.env.EXU) {
+    const j = signed.toTransaction().witness_set().to_json();
+    const units = [...j.matchAll(/"mem":\s*"?(\d+)"?,\s*"steps":\s*"?(\d+)"?/g)].map((m) => `${(m[1] / 16.5e6 * 100).toFixed(1)}%mem/${(m[2] / 1e8).toFixed(1)}%cpu`);
+    console.log(`  [${label}] redeemers: ${units.join(" + ")}`);
+  }
+  if (EMU) {
+    EMU.emulator.awaitBlock(2);
+    console.log(`  ${label}: ${hash.slice(0, 16)}... (${signed.toCBOR().length / 2} bytes)`);
+    return hash;
+  }
+  console.log(`  ${label}: ${EXPLORER}${hash}`);
+  process.stdout.write("  waiting for confirmation...");
+  // Lucid's Koios awaitTx chokes on Koios' tx_info shape; poll tx_status instead
+  for (let i = 0; ; i++) {
+    if (i > 120) throw new Error("not confirmed after 10 minutes: " + hash);
+    await new Promise((r) => setTimeout(r, 5000));
+    try {
+      const r = await fetch(`${KOIOS}/tx_status`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ _tx_hashes: [hash] }) });
+      const [st] = await r.json();
+      if (st?.num_confirmations >= 1) break;
+    } catch {}
+  }
+  console.log(" confirmed");
+  await new Promise((r) => setTimeout(r, 8000)); // let the indexer catch up
+  return hash;
+}
+
+// ---------- datum encoding ----------
+const cacheData = (c) => new Constr(0, [c.k0, c.ks0, c.v0, c.k1, c.ks1, c.v1]);
+const emptyCache = { k0: "", ks0: "", v0: "", k1: "", ks1: "", v1: "" };
+function brainDatum(b) {
+  return Data.to(new Constr(0, [
+    cacheData(b.cache), BigInt(b.pos), BigInt(b.tok), b.prompt, b.text, b.ys.map(BigInt), b.cop,
+  ]));
+}
+function readBrain(cbor) {
+  const d = Data.from(cbor);
+  const [c, pos, tok, prompt, text, ys, cop] = d.fields;
+  const [k0, ks0, v0, k1, ks1, v1] = c.fields;
+  return { cache: { k0, ks0, v0, k1, ks1, v1 }, pos: Number(pos), tok: Number(tok), prompt, text, ys: ys.map(Number), cop };
+}
+const hexToText = (h) => Buffer.from(h, "hex").toString("latin1");
+const toks = (h) => [...Buffer.from(h, "hex")];
+
+function encodePrompt(p) {
+  const ids = bpe(p.toLowerCase());
+  if (ids.includes(-1) || !ids.length) throw new Error(`prompt uses characters the model doesn't know: ${JSON.stringify(p)}`);
+  if (ids.length > weights.ctx) throw new Error("prompt too long");
+  return Buffer.from(ids).toString("hex");
+}
+
+// ---------- commands ----------
+async function cmdWallet() {
+  if (fs.existsSync(WALLET)) {
+    console.log("wallet already exists:", WALLET);
+  } else {
+    fs.writeFileSync(WALLET, JSON.stringify({ note: "TESTNET ONLY. Never send real ADA here.", seed: generateSeedPhrase() }, null, 1));
+    console.log("created test wallet:", WALLET);
+  }
+  const lucid = await connect();
+  console.log("address:", await lucid.wallet().address());
+  console.log("fund it with test ADA (Preprod) at https://docs.cardano.org/cardano-testnets/tools/faucet");
+}
+
+async function cmdStatus() {
+  const lucid = await connect();
+  const utxos = await lucid.wallet().getUtxos();
+  const bal = utxos.reduce((a, u) => a + u.assets.lovelace, 0n);
+  console.log("address:", await lucid.wallet().address());
+  console.log(`balance: ${Number(bal) / 1e6} tADA in ${utxos.length} UTxOs`);
+  if (!fs.existsSync(DEPLOY)) return console.log("not deployed yet");
+  const dep = JSON.parse(fs.readFileSync(DEPLOY, "utf8"));
+  const s = scripts(dep);
+  console.log("brain:", s.brainAddr, "\ncop:  ", s.copAddr, "\nvault:", s.vaultAddr);
+  const gens = await lucid.utxosAtWithUnit(s.brainAddr, s.brainUnit);
+  for (const g of gens) {
+    const b = readBrain(g.datum);
+    console.log(`generation at pos ${b.pos}/${weights.ctx}: ${JSON.stringify(hexToText(b.text))}`);
+  }
+}
+
+async function cmdDeploy() {
+  const lucid = await connect();
+  if (fs.existsSync(DEPLOY)) throw new Error("already deployed (deployment.json exists)");
+  // resumable: progress is saved after every confirmed transaction, and steps already on chain are skipped
+  const PARTIAL = DEPLOY.replace(/\.json$/, ".partial.json");
+  const save = () => fs.writeFileSync(PARTIAL, JSON.stringify(dep, null, 1));
+  let dep, s;
+  if (fs.existsSync(PARTIAL)) {
+    dep = JSON.parse(fs.readFileSync(PARTIAL, "utf8"));
+    s = scripts(dep);
+    console.log("resuming deployment; weight policy:", dep.wpolicy);
+  } else {
+    const [seed] = await lucid.wallet().getUtxos();
+    if (!seed) throw new Error("wallet is empty: fund it from the faucet first");
+    const wtok = v3(applyParamsToScript(code("lovelace_live.wtokens.mint"), [new Constr(0, [seed.txHash, BigInt(seed.outputIndex)])]));
+    dep = { wpolicy: mintingPolicyToId(wtok), seed: `${seed.txHash}#${seed.outputIndex}` };
+    s = scripts(dep);
+    console.log("weight policy:", dep.wpolicy, "\nbrain:", s.brainHash, "\ncop:  ", s.copHash);
+
+    // 1) one-shot mint of the weight-chunk tokens (to our wallet)
+    const mint = Object.fromEntries(chunks.map((c) => [toUnit(dep.wpolicy, fromText(c.name)), 1n]));
+    dep.mintTx = await submit(lucid, await lucid.newTx().collectFrom([seed]).mintAssets(mint, Data.void())
+      .attach.MintingPolicy(wtok).complete(), "mint weight tokens");
+    dep.weights = {};
+    save();
+  }
+  const vaultNow = EMU ? [] : await lucid.utxosAt(s.vaultAddr);
+
+  // 2) each chunk: token + inline datum of weight bytes, locked forever in the vault
+  for (const c of chunks) {
+    const unit = toUnit(dep.wpolicy, fromText(c.name));
+    if (vaultNow.some((u) => (u.assets[unit] ?? 0n) === 1n)) { console.log(`  weights ${c.name}: already on chain`); continue; }
+    const datum = Data.to(c.fields.map((f) => f.list ?? f.hex));
+    const tx = await lucid.newTx().pay.ToContract(s.vaultAddr, { kind: "inline", value: datum },
+      { lovelace: minAda(datum.length / 2), [toUnit(dep.wpolicy, fromText(c.name))]: 1n }).complete();
+    dep.weights[c.name] = await submit(lucid, tx, `weights ${c.name} (${datum.length / 2} bytes)`);
+    save();
+  }
+
+  // 3) reference scripts (also locked in the vault) + the cop UTxO
+  for (const [name, scr] of [["brain", s.brain], ["cop", s.cop]]) {
+    const hash = name === "brain" ? s.brainHash : s.copHash;
+    if (vaultNow.some((u) => u.scriptRef && validatorToScriptHash(u.scriptRef) === hash)) { console.log(`  reference script ${name}: already on chain`); continue; }
+    const tx = await lucid.newTx().pay.ToAddressWithData(s.vaultAddr, { kind: "inline", value: Data.void() },
+      { lovelace: minAda(0, scr.script.length / 2) }, scr).complete();
+    dep[`${name}Ref`] = await submit(lucid, tx, `reference script ${name} (${scr.script.length / 2} bytes)`);
+    save();
+  }
+  dep.copTx = await submit(lucid, await lucid.newTx().pay.ToAddress(s.copAddr, { lovelace: 3n * ADA }).complete(), "cop UTxO");
+  fs.writeFileSync(DEPLOY, JSON.stringify(dep, null, 1));
+  if (fs.existsSync(PARTIAL)) fs.unlinkSync(PARTIAL);
+  console.log("deployed; saved", DEPLOY);
+}
+
+async function chainState(lucid, s) {
+  const vault = await lucid.utxosAt(s.vaultAddr);
+  const has = (u, unit) => (u.assets[unit] ?? 0n) === 1n;
+  const dep = JSON.parse(fs.readFileSync(DEPLOY, "utf8"));
+  const weightRefs = chunks.map((c) => vault.find((u) => has(u, toUnit(dep.wpolicy, fromText(c.name)))));
+  const brainRef = vault.find((u) => u.scriptRef && validatorToScriptHash(u.scriptRef) === s.brainHash);
+  const copRef = vault.find((u) => u.scriptRef && validatorToScriptHash(u.scriptRef) === s.copHash);
+  if (weightRefs.includes(undefined) || !brainRef || !copRef) throw new Error("deployment UTxOs not found on chain");
+  const [copUtxo] = await lucid.utxosAt(s.copAddr);
+  return { refs: [brainRef, copRef, ...weightRefs], copUtxo };
+}
+
+function genesis(prompt, s) {
+  const p = encodePrompt(prompt);
+  const tok = toks(p)[0];
+  return { cache: emptyCache, pos: 0, tok, prompt: p, text: pieceHex(tok), ys: [], cop: s.copHash };
+}
+
+// txid: the transaction that created the state UTxO being spent; its first 4 bytes seed the sampling
+function nextBrain(b, txid) {
+  const out = JSON.parse(execFileSync(PY, ["step_offchain.py"], {
+    cwd: path.join(ROOT, "model"),
+    input: JSON.stringify({ pos: b.pos, tok: b.tok, prompt: toks(b.prompt), cache: b.cache, txid }),
+  }).toString());
+  return {
+    ...b, cache: out.cache, pos: b.pos + 1, tok: out.tok, ys: out.ys,
+    text: b.text + pieceHex(out.tok),
+  };
+}
+
+const startTx = (lucid, s, refs, b) => lucid.newTx()
+  .readFrom([refs[0]])
+  .mintAssets({ [s.brainUnit]: 1n }, Data.to(0n))
+  .pay.ToContract(s.brainAddr, { kind: "inline", value: brainDatum(b) }, { lovelace: 45n * ADA, [s.brainUnit]: 1n })
+  .complete();
+
+const stepTx = (lucid, s, refs, copUtxo, utxo, nb) => lucid.newTx()
+  .collectFrom([utxo], Data.to(0n))
+  .collectFrom([copUtxo], Data.void())
+  .readFrom(refs)
+  .pay.ToContract(s.brainAddr, { kind: "inline", value: brainDatum(nb) }, { lovelace: utxo.assets.lovelace, [s.brainUnit]: 1n })
+  .pay.ToAddress(s.copAddr, { lovelace: copUtxo.assets.lovelace })
+  .complete();
+
+async function cmdStart(prompt) {
+  const lucid = await connect();
+  const s = scripts(JSON.parse(fs.readFileSync(DEPLOY, "utf8")));
+  const { refs } = await chainState(lucid, s);
+  const b = genesis(prompt, s);
+  await submit(lucid, await startTx(lucid, s, refs, b), `start generation ${JSON.stringify(prompt)}`);
+}
+
+async function cmdStep(n) {
+  const lucid = await connect();
+  const s = scripts(JSON.parse(fs.readFileSync(DEPLOY, "utf8")));
+  for (let i = 0; i < n; i++) {
+    const { refs, copUtxo } = await chainState(lucid, s);
+    const [utxo] = await lucid.utxosAtWithUnit(s.brainAddr, s.brainUnit);
+    if (!utxo) throw new Error("no generation running: use `start` first");
+    const b = readBrain(utxo.datum);
+    if (b.pos >= weights.ctx) return console.log("generation finished:", JSON.stringify(hexToText(b.text)));
+    const nb = nextBrain(b, utxo.txHash);
+    const tx = await stepTx(lucid, s, refs, copUtxo, utxo, nb);
+    await submit(lucid, tx, `step ${b.pos} -> ${JSON.stringify(hexToText(nb.text))}`);
+  }
+}
+
+async function cmdDryrun(prompt) {
+  const lucid = await connect();
+  const s = scripts(JSON.parse(fs.readFileSync(DEPLOY, "utf8")));
+  const { refs } = await chainState(lucid, s);
+  const b = genesis(prompt, s);
+  const t = await startTx(lucid, s, refs, b);
+  console.log("start tx builds + evaluates OK; size", t.toCBOR().length / 2, "bytes");
+}
+
+async function cmdEmulate(prompt, n) {
+  const acct = generateEmulatorAccount({ lovelace: 20_000n * ADA });
+  const emulator = new Emulator([acct], MAINNET_PP);
+  const lucid = await Lucid(emulator, "Custom");
+  lucid.selectWallet.fromSeed(acct.seedPhrase);
+  EMU = { emulator, lucid };
+  DEPLOY = path.join(HERE, "deployment.emu.json");
+  if (fs.existsSync(DEPLOY)) fs.unlinkSync(DEPLOY);
+  console.log("== emulated chain ==");
+  await cmdDeploy();
+  await cmdStart(prompt);
+  await cmdStep(n);
+  const s = scripts(JSON.parse(fs.readFileSync(DEPLOY, "utf8")));
+  const [g] = await lucid.utxosAtWithUnit(s.brainAddr, s.brainUnit);
+  console.log("on-chain text:", JSON.stringify(hexToText(readBrain(g.datum).text)));
+}
+
+// emulator: start a second generation, then try to cheat (claim a different next character)
+async function cmdCheat(prompt) {
+  const acct = generateEmulatorAccount({ lovelace: 20_000n * ADA });
+  const emulator = new Emulator([acct], MAINNET_PP);
+  const lucid = await Lucid(emulator, "Custom");
+  lucid.selectWallet.fromSeed(acct.seedPhrase);
+  EMU = { emulator, lucid };
+  DEPLOY = path.join(HERE, "deployment.emu.json");
+  if (fs.existsSync(DEPLOY)) fs.unlinkSync(DEPLOY);
+  await cmdDeploy();
+  await cmdStart(prompt);
+  await cmdStep(toks(encodePrompt(prompt)).length - 1);
+  const s = scripts(JSON.parse(fs.readFileSync(DEPLOY, "utf8")));
+  const { refs, copUtxo } = await chainState(lucid, s);
+  const [utxo] = await lucid.utxosAtWithUnit(s.brainAddr, s.brainUnit);
+  const honest = nextBrain(readBrain(utxo.datum), utxo.txHash);
+  const fake = (honest.tok + 1) % pieces.length;
+  const cheats = {
+    "wrong next word-piece": { ...honest, tok: fake, text: honest.text.slice(0, honest.text.length - pieceHex(honest.tok).length) + pieceHex(fake) },
+    "tampered memory": { ...honest, cache: { ...honest.cache, k0: "00" + honest.cache.k0.slice(2) } },
+    "edited text": { ...honest, text: Buffer.from("hacked").toString("hex") },
+  };
+  for (const [name, b] of Object.entries(cheats)) {
+    try { await stepTx(lucid, s, refs, copUtxo, utxo, b); console.log(`  CHEAT ACCEPTED (bad!): ${name}`); }
+    catch (e) { console.log(`  rejected as expected: ${name}`); }
+  }
+  await stepTx(lucid, s, refs, copUtxo, utxo, honest);
+  console.log(`  honest step still accepted: ${JSON.stringify(hexToText(honest.text))}`);
+}
+
+const [cmd, arg, arg2] = process.argv.slice(2);
+const run = { wallet: cmdWallet, status: cmdStatus, deploy: cmdDeploy, start: () => cmdStart(arg ?? "romeo: "),
+  step: () => cmdStep(Number(arg ?? 1)), cheat: () => cmdCheat(arg ?? "romeo: "), emulate: () => cmdEmulate(arg ?? "romeo: ", Number(arg2 ?? 9)), dryrun: () => cmdDryrun(arg ?? "romeo: ") }[cmd];
+if (!run) {
+  console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(0, 10).join("\n"));
+} else {
+  run().catch((e) => { console.error("error:", e?.message ?? e); process.exit(1); });
+}
