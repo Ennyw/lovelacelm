@@ -48,10 +48,13 @@ export async function makeChain({ koiosUrl, cfg, model }) {
     return refs;
   };
 
-  // every story ever started, newest-looking first: the unfinished one with the most text leads
+  // every story ever started, newest-looking first: the unfinished one with the most text leads.
+  // The contracts now on Preprod let a story name its own checker, whose words nobody checked: leave those out,
+  // and anything that isn't a story at all, so neither can break the page.
+  const readHonest = (utxo) => { try { const b = readBrain(utxo.datum); return b.cop === cfg.copHash ? b : null; } catch { return null; } };
   async function stories() {
     const us = await lucid.utxosAtWithUnit(cfg.brainAddr, cfg.brainUnit);
-    return us.map((utxo) => { const b = readBrain(utxo.datum); return { utxo, b, text: textOf(b.text), promptText: hexToBytes(b.prompt).map((i) => pieces[i]).join(""), finished: b.pos >= ctx }; })
+    return us.map((utxo) => ({ utxo, b: readHonest(utxo) })).filter((x) => x.b).map(({ utxo, b }) => { return { utxo, b, text: textOf(b.text), promptText: hexToBytes(b.prompt).map((i) => pieces[i]).join(""), finished: b.pos >= ctx }; })
       .sort((a, b) => (a.finished - b.finished) || (b.b.pos - a.b.pos));
   }
 

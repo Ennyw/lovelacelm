@@ -1,9 +1,13 @@
-// LovelaceLM v1 live contracts.
+// LovelaceLM live contracts, version 2. Version 1 (commit bc64c82) is what runs on Preprod; FINDINGS.md
+// has the attacks on it that this version closes.
 //
 // brain  : spend = half A of a step (embedding, KV cache, attention); mint = the generation token,
-//          which can only be minted with an empty-memory genesis state, so every on-chain
-//          generation provably descends from the real model.
+//          which can only be minted with an empty-memory genesis state that names the real cop.
+//          One generation per transaction, so a token can never leave its own chain of steps:
+//          every on-chain generation provably descends from the real model.
 // cop    : spend = half B of a step (MLP + output layer); checks the next character chosen.
+//          brain takes cop's hash, so cop can't also take brain's. It finds the generation by
+//          shape instead: a token sitting at the script that issued it, and only one per transaction.
 // vault  : always fails; holds weight chunks and reference scripts permanently.
 // wtokens: one-shot policy authenticating the weight chunks.
 use aiken/builtin
@@ -11,7 +15,7 @@ use aiken/collection/dict
 use aiken/collection/list
 use cardano/address.{Script}
 use cardano/assets.{PolicyId}
-use cardano/transaction.{InlineDatum, Input, OutputReference, Transaction}
+use cardano/transaction.{InlineDatum, Input, Output, OutputReference, Transaction}
 use llm_meta.{a_names, b_names, ctx, piece, vocab}
 use llm_model.{State, WeightsA, WeightsB, empty, step_a, step_b}
 
@@ -55,7 +59,15 @@ fn valid_prompt(p: ByteArray, i: Int, n: Int) -> Bool {
   }
 }
 
-validator brain(wpolicy: PolicyId) {
+// a generation token sitting at the script that issued it
+fn is_thread(o: Output) -> Bool {
+  when o.address.payment_credential is {
+    Script(h) -> assets.quantity_of(o.value, h, thread_name) == 1
+    _ -> False
+  }
+}
+
+validator brain(wpolicy: PolicyId, cop_hash: ByteArray) {
   spend(
     datum: Option<Brain>,
     out_idx: Int,
@@ -74,6 +86,13 @@ validator brain(wpolicy: PolicyId) {
       d.pos < ctx,
       out.address == own.output.address,
       assets.quantity_of(out.value, own_hash, thread_name) == 1,
+      assets.lovelace_of(out.value) >= assets.lovelace_of(own.output.value),
+      // one generation per transaction: two could share an output and set a token free,
+      // or leave cop checking only one of them
+      list.count(
+        self.inputs,
+        fn(i) { i.output.address.payment_credential == Script(own_hash) },
+      ) == 1,
       nd.cache == cache2,
       nd.ys == ys,
       nd.pos == d.pos + 1,
@@ -101,6 +120,8 @@ validator brain(wpolicy: PolicyId) {
           out.address.payment_credential == Script(policy_id),
           assets.quantity_of(out.value, policy_id, thread_name) == 1,
           nd.pos == 0,
+          // the script that checks every chosen token, fixed for the whole generation
+          nd.cop == cop_hash,
           nd.cache == empty(),
           nd.ys == [],
           n >= 1,
@@ -121,7 +142,7 @@ validator brain(wpolicy: PolicyId) {
   }
 }
 
-validator cop(brain_hash: ByteArray, wpolicy: PolicyId) {
+validator cop(wpolicy: PolicyId) {
   spend(
     _datum: Option<Data>,
     _redeemer: Data,
@@ -129,16 +150,9 @@ validator cop(brain_hash: ByteArray, wpolicy: PolicyId) {
     self: Transaction,
   ) {
     expect Some(own) = transaction.find_input(self.inputs, own_ref)
-    expect Some(sin) =
-      list.find(
-        self.inputs,
-        fn(i) { assets.quantity_of(i.output.value, brain_hash, thread_name) == 1 },
-      )
-    expect Some(sout) =
-      list.find(
-        self.outputs,
-        fn(o) { assets.quantity_of(o.value, brain_hash, thread_name) == 1 },
-      )
+    // exactly one generation in and one out, so there is no other token this check could miss
+    expect [sin] = list.filter(self.inputs, fn(i) { is_thread(i.output) })
+    expect [sout] = list.filter(self.outputs, is_thread)
     expect InlineDatum(dd) = sin.output.datum
     expect d: Brain = dd
     expect InlineDatum(ndd) = sout.datum
@@ -154,8 +168,18 @@ validator cop(brain_hash: ByteArray, wpolicy: PolicyId) {
       }
     and {
       nd.tok == expected,
-      sout.address.payment_credential == Script(brain_hash),
-      list.any(self.outputs, fn(o) { o.address == own.output.address }),
+      sout.address == sin.output.address,
+      // cop's own UTxO comes back whole, and only one is used per step
+      list.any(
+        self.outputs,
+        fn(o) {
+          o.address == own.output.address && assets.lovelace_of(o.value) >= assets.lovelace_of(own.output.value)
+        },
+      ),
+      list.count(
+        self.inputs,
+        fn(i) { i.output.address.payment_credential == own.output.address.payment_credential },
+      ) == 1,
     }
   }
 

@@ -80,6 +80,7 @@ Making proofs needs the proving key (1.7 GB, not in the repo). `final.sh` rebuil
 
 - **Test-only keys.** One person (me) ran the setup, so I could forge proofs. A real deployment needs a multi-party ceremony.
 - **The contract doesn't read the weights.** It trusts the verifying key to stand for them. To check, rebuild the circuit from the published weights and compare keys, which with a one-person setup still means trusting the setup.
+- **The prompt isn't marked.** The datum holds one text, and the contract accepts a prompt of any length, so the last datum alone doesn't show which words were given and which the model wrote. The start transaction does; `check_preprod.py` prints it.
 - **Grindable dice.** Whoever submits a step can try many transactions to steer it, as in LovelaceLM.
 - **Cheats were tested, not attacked.** The circuit tests reject 14 kinds of cheat and the contract tests reject forged proofs and bad transactions, but no one has tried to break it on Preprod.
 - **Not audited.** Prototype circuit and contract.

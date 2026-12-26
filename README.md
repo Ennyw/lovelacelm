@@ -13,7 +13,7 @@ Language models whose every word is checked by Cardano. Two versions:
 >
 > LovelaceLM ZK on Cardano Preprod, every word proven. [The transactions](zk/README.md#proof-on-preprod).
 
-The original wrote *romeo: nor men, and come:*. The ZK version has about 100 times the weights of the letter model, because the chain checks a proof instead of redoing the maths: a step uses a quarter of one transaction's CPU budget. Both are small, and both can be re-checked by anyone: the original by reading its datums, the ZK version with [`zk/check_preprod.py`](zk/README.md#check-it-yourself), which replays every word from the chain. The ZK version's keys are test-only; see [its limits](zk/README.md#honest-limits). ([The original's film](media/launch-film.mp4).)
+The original wrote *romeo: nor men, and come:*. The ZK version has about 100 times the weights of the letter model, because the chain checks a proof instead of redoing the maths: a step uses a quarter of one transaction's CPU budget. Both are small, and both can be re-checked by anyone: the original with [`verify`](#try-it), which re-runs the model over every step of a story, the ZK version with [`zk/check_preprod.py`](zk/README.md#check-it-yourself), which replays every word from the chain. The ZK version's keys are test-only; see [its limits](zk/README.md#honest-limits). ([The original's film](media/launch-film.mp4).)
 
 The rest of this page is about the original. The ZK version is documented in [`zk/`](zk/).
 
@@ -29,7 +29,13 @@ Sampling uses temperature 0.8 in exact integers, seeded by the ID of the transac
 
 ## Try it
 
-**Check the proof yourself (no setup).** Open any transaction in the table below on a Preprod explorer. The model's state, and the word it added, are in the output datum.
+**Check the proof yourself (no setup).** Open any transaction in the table below on a Preprod explorer. The model's state, and the word it added, are in the output datum. That shows what a story says. To know that the model wrote it, re-run every step (no wallet needed):
+
+```bash
+cd driver && npm ci && node lovelace.mjs verify 33f387bc7fb559abedd76a95b9dc9531ff2ab5ebc72b4c6b03ca390241da899c
+```
+
+`read` instead of `verify` prints the story without re-checking it. For the word-piece model, use `wordpiece/driver`.
 
 **Run it locally (5 minutes).**
 
@@ -56,13 +62,15 @@ node serve_site.mjs                        # local preview at http://127.0.0.1:4
 |---|---|---|
 | Vocabulary | 39 characters | 256 word-pieces (≈2 characters each) |
 | Parameters | 15,808 | ≈30,000 |
-| Heaviest step, share of mainnet tx memory | ≈38% | ≈85% |
+| Heaviest step, share of mainnet tx memory (version 1) | ≈47% | ≈86% |
 | Deployment | 10 transactions | 14 transactions |
 | Generation | 33 transactions | 33 transactions |
 | Output | *romeo: nor men, and come: / will ti* | *romeo: / have me so i knowing upon quicking the earls; / take her both* |
 | First and last step | [2b54606f…](https://preprod.cardanoscan.io/transaction/2b54606f05ad2a7c2eec9a925e654ee96873dbe696565ddf6a8b5826d2ea0a32), [33f387bc…](https://preprod.cardanoscan.io/transaction/33f387bc7fb559abedd76a95b9dc9531ff2ab5ebc72b4c6b03ca390241da899c) | [59e094fd…](https://preprod.cardanoscan.io/transaction/59e094fdca424699797a35c61c55613abcbe3640214b881f6a6b935bd8154c8a), [6f951708…](https://preprod.cardanoscan.io/transaction/6f951708b883e25c1a765dbffc95a39cf96fc474b957d939b1a91d091864e0f9) |
 
-Every transaction is listed in [`runs/`](runs/). Cheat attempts (a different token, a tampered cache, edited text) were all rejected in the emulator. Nothing has been audited or run on mainnet.
+Every transaction is listed in [`runs/`](runs/). Nothing has been audited or run on mainnet.
+
+**The contracts on Preprod are version 1, and they have holes.** A review on 26 December 2026 found ways to put a story on chain that the model did not write, and to take back ADA a story holds. The contracts in this repository are version 2, which closes them. `node lovelace.mjs cheat` runs 13 attacks against them in the emulator, and CI requires a contract to reject every one; version 1 lets 6 through. Version 2 is not deployed yet. Until it is, trust a story only after `verify`. [What was wrong and how it was fixed](FINDINGS.md#version-1-holes-and-version-2-26-dec-2026).
 
 ## What limits it
 
@@ -81,7 +89,8 @@ A block holds about 4.4× one transaction's compute, so splitting each token acr
 ## Known limitations
 
 - **Grindable randomness:** whoever submits a step can try many transaction IDs to steer the next pick.
-- **Locked deposits:** the vault never releases its storage deposits (about 450 test ADA per deployment).
+- **Locked deposits:** the vault never releases its storage deposits (about 450 test ADA per deployment), and a finished story keeps its deposit (45 test ADA) forever.
+- **Trusted deployment:** whoever deploys could mint a second copy of a weight token and put different weights behind it. Anyone can check the weights on chain, but the contracts don't.
 - **Fees:** about 2.2 test ADA per word-piece on Preprod.
 - **Quality:** what you'd expect from 30k parameters.
 
@@ -103,7 +112,7 @@ media/                         the films
 FINDINGS.md                    measurements and decisions, in order
 ```
 
-The live contracts are generated by `gen_aiken_live.py` into `lib/llm_model.ak` and `validators/lovelace_live.ak`. The other `gen_aiken_*.py`, `patch_*.py` and `lib/lovelace_*.ak` files are earlier designs kept so the measurements in `FINDINGS.md` can be reproduced.
+The live contracts are `lib/llm_model.ak` (generated by `gen_aiken_live.py`) and `validators/lovelace_live.ak` (written by hand). The other `gen_aiken_*.py`, `patch_*.py` and `lib/lovelace_*.ak` files are earlier designs kept so the measurements in `FINDINGS.md` can be reproduced.
 
 ## Reproduce
 
@@ -114,12 +123,12 @@ cd model && python train.py && python intmodel.py && python gen_aiken_live.py   
 cd ../onchain_ai && aiken check -m "llm_model.{..}" && aiken build              # exact-match tests, compile
 cd ../driver && npm install
 node lovelace.mjs emulate "romeo: " 32      # full run on a local emulator
-node lovelace.mjs cheat "romeo: "           # every cheat must be rejected
+node lovelace.mjs cheat "romeo: "           # 13 attacks; fails unless a contract rejects each one
 node lovelace.mjs wallet                    # Preprod test wallet (fund it from the faucet)
 node lovelace.mjs deploy && node lovelace.mjs start "romeo: " && node lovelace.mjs step 32
 ```
 
-**What reproduces exactly.** The trained weights are committed (`model/weights.json`, `wordpiece/model/weights.json`). From them, quantisation, contract generation and `aiken build` give byte-identical contracts with the same script hashes as the Preprod deployments; CI checks this on every push. Retraining from scratch gives a model of the same quality but different weights, because floating-point training differs slightly across machines and library versions, and new weights mean new contracts. To verify the deployed model, start from the committed weights; to make your own, retrain and deploy it.
+**What reproduces exactly.** The trained weights are committed (`model/weights.json`, `wordpiece/model/weights.json`). From them, quantisation, contract generation and `aiken build` give byte-identical contracts; CI checks this on every push. The Preprod deployments are version 1: check out commit `bc64c82` to rebuild those exact script hashes. Retraining from scratch gives a model of the same quality but different weights, because floating-point training differs slightly across machines and library versions, and new weights mean new contracts. To verify the deployed model, start from the committed weights; to make your own, retrain and deploy it.
 
 The word-piece version works the same way inside `wordpiece/` (run `python bpe.py 256` first). For the site, `node web/test_model.mjs` checks the JavaScript step against the Python reference (`python web/golden.py` records it), and `node web/test_chain.mjs list` reads the live stories.
 

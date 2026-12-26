@@ -14,12 +14,24 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        project: [onchain_ai, wordpiece/onchain_ai]
+        include:
+          - { project: onchain_ai, model: model }
+          - { project: wordpiece/onchain_ai, model: wordpiece/model }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aiken-lang/setup-aiken@v1
         with:
           version: v1.1.24
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - name: The committed weights generate the committed contracts
+        working-directory: ${{ matrix.model }}
+        run: |
+          python intmodel.py
+          python gen_aiken_live.py
+          git diff --exit-code
       - name: Exact-match and cost tests
         working-directory: ${{ matrix.project }}
         run: aiken check -m "llm_model.{..}"
@@ -36,7 +48,7 @@ jobs:
     name: ZK contract (real proofs)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: aiken-lang/setup-aiken@v1
         with:
           version: v1.1.24
@@ -52,17 +64,56 @@ jobs:
           hashes plutus.json > built.txt
           diff committed.txt built.txt
 
+  transactions:
+    name: Emulator and attacks (${{ matrix.driver }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        driver: [driver, wordpiece/driver]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: pip install numpy
+      - run: npm ci
+        working-directory: ${{ matrix.driver }}
+      - name: Write a whole story, then re-check it from its transactions
+        working-directory: ${{ matrix.driver }}
+        run: |
+          node lovelace.mjs emulate "romeo: " 32
+      - name: Every known attack is rejected by a contract
+        working-directory: ${{ matrix.driver }}
+        run: |
+          node lovelace.mjs cheat "romeo: "
+
+  zk-circuit:
+    name: ZK circuit (honest runs and cheats)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - name: Accepts the model, rejects everything else
+        working-directory: zk
+        run: python test.py honest && python test.py prompt && python test.py cheat
+
   web-model:
     name: Browser step matches Python reference
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
       - run: pip install numpy
       - name: Record reference steps
         working-directory: web
@@ -70,3 +121,6 @@ jobs:
       - name: Compare
         working-directory: web
         run: node test_model.mjs
+      - name: The page builds
+        working-directory: web
+        run: npm ci && npm run build

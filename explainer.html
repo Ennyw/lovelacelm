@@ -180,7 +180,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
   <div class="two" style="margin-top:28px">
    <div>
     <h3>Cheat attempts</h3>
-    <p class="note" style="color:var(--soft);margin:0 0 10px">Tried against the same contracts in Cardano's emulator: a cheat never reaches the chain, because it fails validation before it can be submitted.</p>
+    <p class="note" style="color:var(--soft);margin:0 0 10px">Tried against the same contracts in Cardano's emulator: a cheat never reaches the chain, because it fails validation before it can be submitted. A later review found other attacks that these contracts do accept; the fixed version and the full list are in the repository's FINDINGS.md.</p>
     <ul class="checks">
      <li><span class="x">Rejected</span><span>Claiming a different next character</span></li>
      <li><span class="x">Rejected</span><span>Tampering with the model's memory</span></li>
@@ -193,7 +193,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
     <ul class="facts">
      <li>Preprod contracts: brain <code>7bb08965…fcfc</code>, cop <code>341e568d…4007</code>, weight tokens <code>66bd5a88…3b0b</code>.</li>
      <li>Contract sizes 13.4 KB and 14.6 KB, under Cardano's 16 KB limit. Largest step transaction about 10 KB.</li>
-     <li>The hardest character uses 38% of one transaction's compute budget.</li>
+     <li>The hardest character uses about 47% of one transaction's compute budget.</li>
      <li>On-chain results match the reference Python model bit for bit in all 5 tests.</li>
      <li>Letters are picked with a dice roll seeded from the previous transaction ID, so each run writes something different, and anyone can re-check it.</li>
     </ul>
