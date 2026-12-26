@@ -17,13 +17,14 @@ export function makeModel(Q) {
     const q = mv(WQ, h).map((r) => clip(scale(r, M.q), -255, 255));
     const k = mv(WK, h).map((r) => clip(scale(r, M.k), -127, 127));
     const v = mv(WV, h).map((r) => clip(scale(r, M.v), -127, 127));
-    const next = [], o = [];
+    const next = [], o = [], looks = [];
     for (let hh = 0; hh < H; hh++) {
       const sl = (a) => a.slice(hh * HD, (hh + 1) * HD);
       const krows = [...state[hh][0], sl(k)], vrows = [...state[hh][1], sl(v)];
       next.push([krows, vrows]);
       const sc = mv(krows, sl(q)).map((r) => scale(r, M.lut));
       const m = Math.max(...sc), e = sc.map((s) => LUT[Math.min(m - s, 255)]), tot = e.reduce((a, b) => a + b, 0);
+      looks.push(e.map((x) => x / tot));
       for (let d = 0; d < HD; d++) o.push(fdiv(e.reduce((s, ep, p) => s + ep * vrows[p][d], 0), tot));
     }
     x = x.map((a, i) => a + scale(mv(WO, o)[i], M.o));
@@ -31,10 +32,11 @@ export function makeModel(Q) {
     const u = mv(W1, norm(x)).map((r) => clip(scale(r, M.u), 0, 255));
     const dx = mv(W2, u);
     x = x.map((a, i) => a + scale(dx[i], M.d));
-    return { state: next, ys, logits: mv(WH, norm(x)) };
+    return { state: next, ys, logits: mv(WH, norm(x)), looks, fires: u };
   }
+  const chances = (logits) => { const m = Math.max(...logits); return logits.map((l) => LUT[clip(fdiv((m - l) * M.t, SP), 0, 255)]); };
   function sample(logits, seed) {
-    const m = Math.max(...logits), es = logits.map((l) => LUT[clip(fdiv((m - l) * M.t, SP), 0, 255)]);
+    const es = chances(logits);
     const r = seed % es.reduce((a, b) => a + b, 0); let acc = 0;
     for (let i = V - 1; i >= 0; i--) { acc += es[i]; if (acc > r) return i; }
   }
@@ -54,5 +56,6 @@ export function makeModel(Q) {
     const tok = req.pos + 1 < req.prompt.length ? req.prompt[req.pos + 1] : sample(logits, parseInt(req.txid.slice(0, 8), 16));
     return { tok, ys, cache: { k0: kb(k0), ks0: ksb(k0), v0: kb(v0), k1: kb(k1), ks1: ksb(k1), v1: kb(v1) } };
   }
-  return { offchain, CTX, chars };
+  const blank = () => Array.from({ length: H }, () => [[], []]);
+  return { offchain, step, sample, chances, blank, CTX, chars };
 }

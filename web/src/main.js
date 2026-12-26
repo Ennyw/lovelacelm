@@ -1,4 +1,5 @@
 // LovelaceLM page: the live story (anyone with a Preprod wallet can write the next word) and a replay of the first runs.
+import { setup as setupXray } from "./xray.js";
 const $ = (id) => document.getElementById(id);
 const EXPLORER = "https://preprod.cardanoscan.io/transaction/";
 const FAUCET = "https://docs.cardano.org/cardano-testnets/tools/faucet";
@@ -209,3 +210,4 @@ document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => {
   cur = +b.dataset.run; document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b)); play(); });
 $("replay").onclick = play;
 $("check").onclick = checkRuns;
+setupXray();

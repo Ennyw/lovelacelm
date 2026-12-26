@@ -120,7 +120,7 @@ jobs:
         run: python golden.py
       - name: Compare
         working-directory: web
-        run: node test_model.mjs
+        run: node test_model.mjs && node test_thought.mjs
       - name: The page builds
         working-directory: web
         run: npm ci && npm run build

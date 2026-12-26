@@ -23,6 +23,7 @@
   <nav>
     <a class="mark" href="#top"><i></i>LovelaceLM</a>
     <div class="navlinks glass">
+      <a href="#inside" class="hide">Open its head</a>
       <a href="#how" class="hide">How it works</a>
       <a href="#film">Watch the film</a>
     </div>
@@ -59,6 +60,26 @@
           <button type="button" class="btn" id="check">Ask the chain</button>
         </div>
         <p class="status" id="status">Every tile is a real transaction on Cardano Preprod. Tap one to open it.</p>
+      </div>
+    </section>
+
+    <section id="inside">
+      <h2>Open its head.</h2>
+      <p class="under">This is the word-piece model from the chain, running in your browser instead. No wallet and nothing sent. Watch it think, then make it change its mind.</p>
+      <div class="xray glass" id="xStage" role="region" aria-label="The model thinking">
+        <svg id="xArcs" aria-hidden="true"></svg>
+        <form class="bar" id="xForm">
+          <span class="xstart"><input class="prompt" id="xPrompt" maxlength="40" value="romeo:" aria-label="How it starts" autocomplete="off" spellcheck="false"><button class="btn">Start over</button></span>
+          <button type="button" class="btn primary" id="xPlay">Let it think</button>
+        </form>
+        <div class="xwords" id="xWords"></div>
+        <p class="xkey"><span class="a">First head</span><span class="b">Second head</span>Each line runs back to a piece that head is looking at.</p>
+        <div class="xgrid">
+          <div><h3 id="xNextTitle">What it might write next</h3><ol id="xNext"></ol></div>
+          <div><h3 id="xAwake">128 neurons</h3><canvas id="xBrain" role="img" aria-label="The model's 128 neurons, brighter when they fire harder"></canvas></div>
+        </div>
+        <div class="foot"><span class="count" id="xCount"></span></div>
+        <p class="status" id="xNote" data-text="Tap a choice to send the story down that road, or tap any piece to go back to that moment.">Tap a choice to send the story down that road, or tap any piece to go back to that moment.</p>
       </div>
     </section>
 
