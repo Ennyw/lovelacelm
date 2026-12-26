@@ -155,7 +155,7 @@ Each layer's correction and rescale is done on the **whole product integer** wit
 - Running transactions on the live testnet.
 
 ## Preprod deployment ✅ (20 Dec 2026)
-- Letter model v1 deployed to Preprod in 10 txs (driver/deployment.json); a 32-step generation run there. About 449 tADA went into storage deposits.
+- Letter model v1 deployed to Preprod in 10 txs (driver/deployment.v1.json); a 32-step generation run there. About 449 tADA went into storage deposits.
 - Fix: Lucid's Koios `awaitTx` fails to parse Koios `tx_info` (`asset_list` comes back as the string "[]"). The driver now polls `/tx_status` instead.
 - Real limits differ by network: per-tx memory is 16.5M on mainnet and **17.5M on Preprod**. The Lucid Emulator's default is only **14M**, so the emulator now uses mainnet's limits explicitly.
 
@@ -174,3 +174,23 @@ Each layer's correction and rescale is done on the **whole product integer** wit
   - The unit tests read about 14 points low because they omit context and datum overhead.
 - 5/5 tests pass, matching the Python reference exactly. A full 32-step emulator run passes at mainnet limits. Cheat tests: a wrong piece, tampered memory and edited text are all rejected.
 - Throughput: about 2× text per tx vs letters (about 64 chars per 32 steps). Weights are about 72 KB in 10 datums, so deposits are higher than v1's.
+
+## Version 1 holes, and version 2 (26 Dec 2026)
+A review of the contracts running on Preprod found that a story's datum does not prove the model wrote it. Each attack below was run as real transactions in the emulator against version 1, for both models, and was accepted:
+
+| Attack on version 1 | Why it worked | Version 2 |
+|---|---|---|
+| Start a story that names your own checker script | the start never checked the `cop` field | `brain` takes `cop`'s hash as a parameter and the start must match it |
+| Step two stories in one transaction and lie in the second | `cop` checked only the first story it found | `brain` allows one story per transaction; `cop` requires exactly one in and one out |
+| Step two identical stories into one output | both `brain` runs accepted the same output, so a token walked free and could be planted with any text at all | same |
+| Start a decoy story in the same transaction as a step | `cop` read the decoy's token instead of the real one | same |
+| Take ADA out of a story while stepping it | nothing compared the deposits | the story's ADA can't go down |
+| Take ADA out of the checker's UTxO | only its address was checked | it must come back whole, one per transaction |
+
+- `cop` can't also take `brain`'s hash (each would depend on the other), so it recognises a story by shape: a `brain` token sitting at the script that issued it. A look-alike token from another script makes two, which it refuses. Loosening that rule makes the look-alike attack work, so the test does cover it.
+- The old cheat test had two faults: an accepted cheat only printed a line, and any error at all counted as "rejected". `driver/cheats.mjs` now runs 13 attacks, counts only a contract's own refusal, and exits with an error otherwise.
+- **Cost**, heaviest of 32 emulator steps, whole transaction: letters 7.77M → 8.10M memory (47% → 49% of mainnet), word-pieces 14.11M → 14.22M (85.5% → 86.2%). CPU: 4.30 → 4.41 billion and 6.95 → 7.05 billion. Different random text each run, so differences this small are approximate.
+- **Size:** `brain` +166 B; `cop` +198 B (letters) and +197 B (word-pieces). The largest deployment transaction is 15,823 bytes of 16,384.
+- The known Preprod runs in `runs/` were made before this review by the deployer. `node lovelace.mjs verify <tx>` re-runs the model over a story's whole history without relying on the contracts, so it works on version 1 stories too. On 26 Dec 2026 it passed for all three stories then on Preprod (both 32-step runs and the unfinished *juliet*), so none of them is a forgery.
+- Version 2 is not deployed. Its script hashes differ, so it needs a new deployment, and existing stories stay on version 1.
+- The ZK contract and circuit were reviewed too, and none of these apply: it allows one story per transaction, keeps the value, and has no separate checker.

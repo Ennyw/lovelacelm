@@ -19,12 +19,14 @@ Requires Python 3.12 (NumPy; PyTorch only to retrain), Node.js 20+ and [Aiken](h
 cd onchain_ai && aiken check -m "llm_model.{..}"          # contract tests (also in wordpiece/onchain_ai)
 cd web && python golden.py && node test_model.mjs          # browser step vs Python reference
 cd driver && npm install && node lovelace.mjs emulate "romeo: " 4
+node lovelace.mjs cheat                                    # every known attack must be rejected
 ```
 
 ## Rules for changes
 
 - **Exactness is the point.** The contracts, the Python integer model and the JavaScript port must agree bit for bit. If you change one, change the others and show the tests passing.
 - **Never edit generated files by hand.** `onchain_ai/lib/llm_model.ak` and `plutus.json` come from the generators in `model/` and from `aiken build`. CI checks that `plutus.json` matches the source.
+- **Contract changes need an attack.** If you change a validator, add the cheat it stops to `driver/cheats.mjs`.
 - **Report costs.** If a change touches on-chain code, include the before and after memory and CPU units from `aiken check`.
 - **Preprod only.** Never put mainnet keys, real ADA or secrets in issues, logs or commits. Wallet files (`wallet.secret.json`) are git-ignored; keep it that way.
 - **Keep it readable.** Small pull requests with a clear description get reviewed fastest.

@@ -1,5 +1,5 @@
 // LovelaceZK Preprod driver: the model writes, a Groth16 proof per 14 words, the contract checks each one.
-//   node zk.mjs status | publish | deploy | start "<prompt>" | step [n] | read
+//   node zk.mjs status | publish | deploy | start "<prompt>" | step [n] | read | emulate "<prompt>"
 // Testnet only. Never sends real ADA: refuses anything but an addr_test wallet.
 import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { fileURLToPath, pathToFileURL } from "node:url";
 import * as snarkjs from "snarkjs";
@@ -8,7 +8,8 @@ const LUCID = process.env.LUCID || "lucid"; const WALLET = process.env.WALLET ||
 const WORK = process.env.WORK || path.join(HERE, "work"); const KEY = process.env.ZKEY || path.join(WORK, "final.zkey");
 const { Lucid, Koios, Data, Constr, applyDoubleCborEncoding, validatorToAddress, validatorToScriptHash, fromText, toUnit, Emulator, generateEmulatorAccount } = await import(LUCID === "lucid" ? "@lucid-evolution/lucid" : pathToFileURL(LUCID).href);
 const NET = "Preprod", KOIOS = "https://preprod.koios.rest/api/v1", SCAN = "https://preprod.cardanoscan.io/transaction/", LABEL = 1764n;
-const DEP = path.join(HERE, process.env.EMU ? "deployment.emu.json" : "deployment.json"); const dep = fs.existsSync(DEP) ? JSON.parse(fs.readFileSync(DEP)) : {}; const save = () => fs.writeFileSync(DEP, JSON.stringify(dep, null, 1));
+const EMULATED = !!process.env.EMU || process.argv[2] === "emulate";
+const DEP = path.join(HERE, EMULATED ? "deployment.emu.json" : "deployment.json"); const dep = fs.existsSync(DEP) ? JSON.parse(fs.readFileSync(DEP)) : {}; const save = () => fs.writeFileSync(DEP, JSON.stringify(dep, null, 1));
 const bp = JSON.parse(fs.readFileSync(path.join(HERE, "aiken", "plutus.json")));
 const script = { type: "PlutusV3", script: applyDoubleCborEncoding(bp.validators.find((v) => v.title === "story.story.spend").compiledCode) };
 const policy = validatorToScriptHash(script), home = validatorToAddress(NET, script), unit = toUnit(policy, fromText("story"));
@@ -19,9 +20,9 @@ const V = JSON.parse(fs.readFileSync(path.join(HERE, "vocab.json"))); const word
 const storyD = (s) => Data.to(new Constr(0, [hexT(s.text), BigInt(s.read), BigInt(s.memory)]));
 const readStory = (cbor) => { const d = Data.from(cbor); return { text: unT(d.fields[0]), read: Number(d.fields[1]), memory: BigInt(d.fields[2]) }; };
 
-// EMU=1: everything runs on Lucid's local emulated chain instead (no network, nothing spent)
+// EMU=1, or the `emulate` command: everything runs on Lucid's local emulated chain instead (no network, nothing spent)
 let EMU = null;
-if (process.env.EMU) { const acct = generateEmulatorAccount({ lovelace: 20_000_000_000n }); const emulator = new Emulator([acct]); EMU = { emulator, acct, lucid: await Lucid(emulator, "Custom") }; }
+if (EMULATED) { const acct = generateEmulatorAccount({ lovelace: 20_000_000_000n }); const emulator = new Emulator([acct]); EMU = { emulator, acct, lucid: await Lucid(emulator, "Custom") }; }
 async function connect() {
   if (EMU) { EMU.lucid.selectWallet.fromSeed(EMU.acct.seedPhrase); return EMU.lucid; }
   const lucid = await Lucid(new Koios(KOIOS), NET);

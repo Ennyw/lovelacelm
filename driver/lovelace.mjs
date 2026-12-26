@@ -6,6 +6,10 @@
 //   node lovelace.mjs start "romeo: "   mint a generation token with an empty-memory genesis state
 //   node lovelace.mjs step [n]          run n model steps on-chain (default 1)
 //   node lovelace.mjs dryrun "romeo: "  build + evaluate the txs locally without submitting (needs a deployment)
+//   node lovelace.mjs read <tx>         print the story in any step transaction (no wallet needed)
+//   node lovelace.mjs verify <tx>       the same, then re-run the model over every step back to the start
+//   node lovelace.mjs emulate "romeo: " 8   a full run on a local emulated chain
+//   node lovelace.mjs cheat             every known attack on that chain; fails if a contract accepts one
 //
 // Testnet only: this script refuses to run against mainnet.
 import fs from "node:fs";
@@ -15,8 +19,11 @@ import { fileURLToPath } from "node:url";
 import {
   Lucid, Koios, Data, Constr, applyParamsToScript, applyDoubleCborEncoding,
   validatorToAddress, validatorToScriptHash, mintingPolicyToId, generateSeedPhrase,
-  fromText, toUnit, Emulator, generateEmulatorAccount,
+  fromText, toUnit, Emulator, generateEmulatorAccount, PROTOCOL_PARAMETERS_DEFAULT,
+  getAddressDetails, coreToOutRef, coreToTxOutput,
 } from "@lucid-evolution/lucid";
+import { runCheats } from "./cheats.mjs";
+import { datumJson, koios, storyIn, verifyStory } from "./story.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -28,6 +35,8 @@ const WALLET = path.join(HERE, "wallet.secret.json");
 let DEPLOY = path.join(HERE, "deployment.json");
 let EMU = null; // set by `emulate`: local emulated chain, no network
 const ADA = 1_000_000n;
+// the emulator's default limit (14M memory) is below mainnet's: use mainnet's real per-transaction limits
+const MAINNET_PP = { ...PROTOCOL_PARAMETERS_DEFAULT, maxTxExMem: 16_500_000n, maxTxExSteps: 10_000_000_000n };
 
 const blueprint = JSON.parse(fs.readFileSync(path.join(ROOT, "onchain_ai", "plutus.json"), "utf8"));
 const weights = JSON.parse(fs.readFileSync(path.join(ROOT, "model", "weights_data.json"), "utf8"));
@@ -35,13 +44,14 @@ const code = (title) => blueprint.validators.find((v) => v.title === title).comp
 const v3 = (cbor) => ({ type: "PlutusV3", script: applyDoubleCborEncoding(cbor) });
 const chunks = [...weights.groups.A, ...weights.groups.B];
 const alphabet = weights.alphabet;
+const letterHex = (t) => Buffer.from(alphabet[t], "latin1").toString("hex");
 
 function scripts(dep) {
   const vault = v3(code("lovelace_live.vault.spend"));
-  const brain = v3(applyParamsToScript(code("lovelace_live.brain.spend"), [dep.wpolicy]));
-  const brainHash = validatorToScriptHash(brain);
-  const cop = v3(applyParamsToScript(code("lovelace_live.cop.spend"), [brainHash, dep.wpolicy]));
+  const cop = v3(applyParamsToScript(code("lovelace_live.cop.spend"), [dep.wpolicy]));
   const copHash = validatorToScriptHash(cop);
+  const brain = v3(applyParamsToScript(code("lovelace_live.brain.spend"), [dep.wpolicy, copHash]));
+  const brainHash = validatorToScriptHash(brain);
   return {
     vault, brain, cop, brainHash, copHash,
     vaultAddr: validatorToAddress(NETWORK, vault),
@@ -63,11 +73,25 @@ async function connect() {
 
 const minAda = (datumBytes, scriptBytes = 0) => 4310n * BigInt(datumBytes + scriptBytes + 400) + 1n * ADA;
 
+// the emulator keeps no history, so keep each transaction in the shape Koios would return it
+function remember(signed, hash) {
+  const body = signed.toTransaction().body(), txs = (EMU.txs ??= new Map());
+  const all = (cores, read) => Array.from({ length: cores.len() }, (_, i) => read(cores.get(i)));
+  const entry = (tx_hash, tx_index, o) => ({
+    tx_hash, tx_index, payment_addr: { cred: getAddressDetails(o.address).paymentCredential.hash },
+    asset_list: Object.entries(o.assets).filter(([u]) => u !== "lovelace").map(([u, q]) => ({ policy_id: u.slice(0, 56), asset_name: u.slice(56), quantity: String(q) })),
+    inline_datum: o.datum ? { bytes: null, value: datumJson(Data.from(o.datum)) } : null,
+  });
+  const inputs = all(body.inputs(), coreToOutRef).map((r) => txs.get(r.txHash)?.outputs[r.outputIndex]).filter(Boolean);
+  txs.set(hash, { tx_hash: hash, inputs, outputs: all(body.outputs(), coreToTxOutput).map((o, i) => entry(hash, i, o)) });
+}
+
 async function submit(lucid, tx, label) {
   const signed = await tx.sign.withWallet().complete();
   const hash = await signed.submit();
   if (EMU) {
     EMU.emulator.awaitBlock(2);
+    remember(signed, hash);
     console.log(`  ${label}: ${hash.slice(0, 16)}... (${signed.toCBOR().length / 2} bytes)`);
     return hash;
   }
@@ -188,10 +212,10 @@ async function chainState(lucid, s) {
   return { refs: [brainRef, copRef, ...weightRefs], copUtxo };
 }
 
-function genesis(prompt, s) {
-  const p = encodePrompt(prompt);
+const genesis = (prompt, s) => genesisOf(encodePrompt(prompt), s.copHash);
+function genesisOf(p, cop) {
   const tok = toks(p)[0];
-  return { cache: emptyCache, pos: 0, tok, prompt: p, text: Buffer.from(alphabet[tok], "latin1").toString("hex"), ys: [], cop: s.copHash };
+  return { cache: emptyCache, pos: 0, tok, prompt: p, text: letterHex(tok), ys: [], cop };
 }
 
 // txid: the transaction that created the state UTxO being spent; its first 4 bytes seed the sampling
@@ -202,7 +226,7 @@ function nextBrain(b, txid) {
   }).toString());
   return {
     ...b, cache: out.cache, pos: b.pos + 1, tok: out.tok, ys: out.ys,
-    text: b.text + Buffer.from(alphabet[out.tok], "latin1").toString("hex"),
+    text: b.text + letterHex(out.tok),
   };
 }
 
@@ -243,6 +267,33 @@ async function cmdStep(n) {
   }
 }
 
+// known deployments: brain hash -> which model it is, and the hash of its real checker
+function knownDeployment(policy) {
+  if (fs.existsSync(DEPLOY)) {
+    const s = scripts(JSON.parse(fs.readFileSync(DEPLOY, "utf8")));
+    if (s.brainHash === policy) return { model: "letter", name: "this deployment", cop: s.copHash };
+  }
+  const known = JSON.parse(fs.readFileSync(path.join(ROOT, "driver", "deployments.json"), "utf8"))[policy];
+  if (!known) throw new Error(`a story from contracts this driver doesn't know: ${policy}`);
+  if (known.model !== "letter") throw new Error(`this story is from the ${known.name}: use that model's driver`);
+  return known;
+}
+
+async function cmdRead(hash, verify = false) {
+  if (!/^[0-9a-f]{64}$/.test(hash ?? "")) throw new Error("give a transaction hash (64 hex characters)");
+  const getTx = EMU ? async (h) => EMU.txs.get(h) : koios(KOIOS);
+  const { policy, state } = storyIn(await getTx(hash));
+  const known = knownDeployment(policy);
+  console.log("story:   ", JSON.stringify(hexToText(state.text)));
+  console.log("prompt:  ", JSON.stringify(toks(state.prompt).map((t) => alphabet[t]).join("")));
+  console.log(`position: ${state.pos} of ${weights.ctx}`);
+  console.log(`token:    ${policy}.brain  (${known.name})`);
+  if (state.cop !== known.cop) throw new Error("this story brought its own checker, so the chain did not check its words");
+  if (!verify) return console.log("Not re-checked. `verify` runs the model over every step.");
+  const steps = await verifyStory({ getTx, brainDatum, genesisOf, nextBrain, ctx: weights.ctx }, hash, known.cop);
+  console.log(`verified: ${steps.length - 1} steps back to ${steps[0].tx}, every one what the model does`);
+}
+
 async function cmdDryrun(prompt) {
   const lucid = await connect();
   const s = scripts(JSON.parse(fs.readFileSync(DEPLOY, "utf8")));
@@ -254,7 +305,7 @@ async function cmdDryrun(prompt) {
 
 async function cmdEmulate(prompt, n) {
   const acct = generateEmulatorAccount({ lovelace: 20_000n * ADA });
-  const emulator = new Emulator([acct]);
+  const emulator = new Emulator([acct], MAINNET_PP);
   const lucid = await Lucid(emulator, "Custom");
   lucid.selectWallet.fromSeed(acct.seedPhrase);
   EMU = { emulator, lucid };
@@ -267,43 +318,45 @@ async function cmdEmulate(prompt, n) {
   const s = scripts(JSON.parse(fs.readFileSync(DEPLOY, "utf8")));
   const [g] = await lucid.utxosAtWithUnit(s.brainAddr, s.brainUnit);
   console.log("on-chain text:", JSON.stringify(hexToText(readBrain(g.datum).text)));
+  await cmdRead(g.txHash, true);
 }
 
-// emulator: start a second generation, then try to cheat (claim a different next character)
+// emulator: every known attack must be refused by a contract (see cheats.mjs); exits with an error otherwise
 async function cmdCheat(prompt) {
   const acct = generateEmulatorAccount({ lovelace: 20_000n * ADA });
-  const emulator = new Emulator([acct]);
+  const emulator = new Emulator([acct], MAINNET_PP);
   const lucid = await Lucid(emulator, "Custom");
   lucid.selectWallet.fromSeed(acct.seedPhrase);
   EMU = { emulator, lucid };
   DEPLOY = path.join(HERE, "deployment.emu.json");
   if (fs.existsSync(DEPLOY)) fs.unlinkSync(DEPLOY);
   await cmdDeploy();
-  await cmdStart(prompt);
-  await cmdStep(toks(encodePrompt(prompt)).length - 1);
   const s = scripts(JSON.parse(fs.readFileSync(DEPLOY, "utf8")));
-  const { refs, copUtxo } = await chainState(lucid, s);
-  const [utxo] = await lucid.utxosAtWithUnit(s.brainAddr, s.brainUnit);
-  const honest = nextBrain(readBrain(utxo.datum), utxo.txHash);
-  const fake = (alphabet.indexOf("z") === honest.tok) ? alphabet.indexOf("q") : alphabet.indexOf("z");
-  const cheats = {
-    "wrong next character": { ...honest, tok: fake, text: honest.text.slice(0, -2) + Buffer.from(alphabet[fake]).toString("hex") },
-    "tampered memory": { ...honest, cache: { ...honest.cache, k0: "00" + honest.cache.k0.slice(2) } },
-    "edited text": { ...honest, text: Buffer.from("hacked").toString("hex") },
-  };
-  for (const [name, b] of Object.entries(cheats)) {
-    try { await stepTx(lucid, s, refs, copUtxo, utxo, b); console.log(`  CHEAT ACCEPTED (bad!): ${name}`); }
-    catch (e) { console.log(`  rejected as expected: ${name}`); }
-  }
-  await stepTx(lucid, s, refs, copUtxo, utxo, honest);
-  console.log(`  honest step still accepted: ${JSON.stringify(hexToText(honest.text))}`);
+  const { refs } = await chainState(lucid, s);
+  const last = await runCheats({
+    lucid, s, refs, prompt, ada: ADA, Data, brainDatum, readBrain, nextBrain,
+    scriptFrom: v3, hashOf: validatorToScriptHash, addressOf: (x) => validatorToAddress(NETWORK, x), unitOf: (policy) => toUnit(policy, fromText("brain")),
+    genesis: (p) => genesis(p, s), start: (b) => startTx(lucid, s, refs, b),
+    step: (cop, utxo, next) => stepTx(lucid, s, refs, cop, utxo, next), submit: (tx, label) => submit(lucid, tx, label),
+    // the same state, but claiming a token the model did not choose
+    wrongToken: (b, next) => { const tok = (next.tok + 1) % alphabet.length; return { ...next, tok, text: b.text + letterHex(tok) }; },
+    genesisFrom: (tok) => ({ ...genesis(prompt, s), tok, prompt: Buffer.from([tok]).toString("hex"), text: letterHex(tok) }),
+  });
+  // `verify` must notice a history that was changed, whatever the contracts say
+  const check = (getTx) => verifyStory({ getTx, brainDatum, genesisOf, nextBrain, ctx: weights.ctx }, last, s.copHash);
+  const steps = await check(async (h) => EMU.txs.get(h));
+  const { tx: target, index, state } = steps[1], tx = EMU.txs.get(target);
+  const forged = { ...tx, outputs: tx.outputs.map((o, i) => (i === index ? { ...o, inline_datum: { value: datumJson(Data.from(brainDatum({ ...state, text: state.text + "61" }))) } } : o)) };
+  const fooled = await check(async (h) => (h === target ? forged : EMU.txs.get(h))).then(() => true, () => false);
+  if (fooled) throw new Error("verify accepted a forged step");
+  console.log("  verify accepts the real history and rejects a forged one");
 }
 
 const [cmd, arg, arg2] = process.argv.slice(2);
-const run = { wallet: cmdWallet, status: cmdStatus, deploy: cmdDeploy, start: () => cmdStart(arg ?? "romeo: "),
+const run = { wallet: cmdWallet, status: cmdStatus, read: () => cmdRead(arg), verify: () => cmdRead(arg, true), deploy: cmdDeploy, start: () => cmdStart(arg ?? "romeo: "),
   step: () => cmdStep(Number(arg ?? 1)), cheat: () => cmdCheat(arg ?? "romeo: "), emulate: () => cmdEmulate(arg ?? "romeo: ", Number(arg2 ?? 9)), dryrun: () => cmdDryrun(arg ?? "romeo: ") }[cmd];
 if (!run) {
-  console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(0, 10).join("\n"));
+  console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(0, 14).join("\n"));
 } else {
   run().catch((e) => { console.error("error:", e?.message ?? e); process.exit(1); });
 }

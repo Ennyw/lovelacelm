@@ -8,3 +8,4 @@ for (const [i, c] of cases.entries()) {
   if (JSON.stringify(got) !== JSON.stringify(c.out)) { if (bad++ < 3) console.log("mismatch at", i, JSON.stringify(got).slice(0, 200), "\n vs", JSON.stringify(c.out).slice(0, 200)); }
 }
 console.log(`${cases.length - bad} of ${cases.length} steps match exactly`);
+if (bad || !cases.length) process.exit(1);

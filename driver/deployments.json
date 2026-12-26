@@ -1,0 +1,4 @@
+{
+ "7bb08965721ac5d0af765a916a8d68eaa050aea86601f33a6c95fcfc": { "model": "letter", "name": "letter model, version 1 (Preprod)", "cop": "341e568d1842c451ce5ada1d24d2ec8965ad5d78b3beec0e238c4007" },
+ "a4030bc08f59fb1fbe722388e38c755ec19e49632c495343a5db8bfd": { "model": "wordpiece", "name": "word-piece model, version 1 (Preprod)", "cop": "882b5fb6e9b0e1117757de19a72bbcae20fe4191e6cf7859c581770d" }
+}
