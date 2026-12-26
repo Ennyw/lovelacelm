@@ -56,6 +56,14 @@ node serve_site.mjs                        # local preview at http://127.0.0.1:4
 
 `site/` is the deployable folder: static files plus [`site/api/koios.js`](site/api/koios.js), a small allow-listed relay to the free Koios API (browsers can't call Koios directly). No keys, no database, no user data.
 
+### Open its head
+
+![The model part-way through a line, with lines to the pieces it is looking back at, its odds for the next piece, and its neurons](media/open-its-head.png)
+
+The site also runs the word-piece model in your browser, with the lid off. You see which earlier pieces each attention head is looking at, all 128 neurons, and the real odds of every next piece. Tap a piece it didn't choose and the story goes down that road instead. No wallet, and nothing is sent.
+
+It uses the same integer arithmetic as the contracts. `node test_thought.mjs` in `web/` checks that, given the same random numbers, it writes the same words as the reference model.
+
 ## Proof on Preprod
 
 | | Letter model | Word-piece model |

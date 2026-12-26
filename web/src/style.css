@@ -133,3 +133,36 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (max-width: 520px) { .live { padding: 20px; border-radius: 24px; } .btn.big { width: 100%; } }
   @media (prefers-reduced-motion: reduce) { .dot, .spin { animation: none; } }
+
+  /* ---------- open its head ---------- */
+  .under { color: var(--muted); max-width: 60ch; margin: -14px 0 26px; }
+  .xray { position: relative; padding: 26px; }
+  #xArcs { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; }
+  #xArcs path { stroke-linecap: round; }
+  .xstart { display: flex; flex-wrap: wrap; gap: 8px; }
+  .xstart .prompt { width: 220px; padding: 12px 18px; }
+  .xwords { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 34px 3px; min-height: 196px; margin: 74px 0 0; }
+  .piece { font: 700 clamp(23px, 3vw, 36px)/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; white-space: pre; color: var(--text); background: rgba(255,255,255,.05); border: 1px solid transparent; border-radius: 9px; padding: 4px 6px 6px; min-width: 18px; cursor: pointer; }
+  .piece:hover { border-color: var(--edge); }
+  .piece.p { color: var(--dim); }
+  .piece.later { opacity: .35; }
+  .piece.at { background: var(--text); color: var(--ink); }
+  .xkey { margin: 18px 0 0; color: var(--muted); font-size: 15px; }
+  .xkey span { margin-right: 14px; color: var(--text); }
+  .xkey span::before { content: ""; display: inline-block; width: 22px; height: 4px; border-radius: 2px; margin-right: 8px; vertical-align: 4px; background: rgb(143,208,255); }
+  .xkey .b::before { background: rgb(255,176,120); }
+  .xgrid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 44px; margin: 30px 0 24px; align-items: start; }
+  .xgrid h3 { margin: 0 0 14px; font-size: 19px; letter-spacing: -.01em; font-weight: 600; }
+  #xNext { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  #xNext button { position: relative; overflow: hidden; width: 100%; display: flex; justify-content: space-between; align-items: center; font: 600 18px/1 "Bricolage Grotesque", sans-serif; color: var(--text); background: rgba(0,8,24,.35); border: 1px solid var(--edge); border-radius: 11px; padding: 11px 14px; cursor: pointer; }
+  #xNext button:disabled { cursor: default; }
+  #xNext button::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p); background: rgba(143,208,255,.2); }
+  #xNext button:not(:disabled):hover { border-color: var(--hi); }
+  #xNext button.took { border-color: var(--hi); }
+  #xNext button.took::before { background: rgba(143,208,255,.45); }
+  #xNext span, #xNext em { position: relative; }
+  #xNext em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--muted); }
+  #xBrain { display: block; width: 100%; }
+  #xNote.err { color: var(--bad); }
+  @media (max-width: 860px) { .xgrid { grid-template-columns: 1fr; gap: 28px; } .xwords { min-height: 360px; } }
+  @media (max-width: 520px) { .xray { padding: 18px; border-radius: 24px; } .xstart { flex: 1 1 auto; } .xstart .prompt { width: 100%; } }

@@ -1,6 +1,7 @@
 // Reading and writing LovelaceLM stories on Cardano Preprod. Used by the web page (with a CIP-30 wallet)
 // and by test_chain.mjs (with the local test wallet), so the page's transactions are the tested ones.
 import { Lucid, Koios, Data, Constr } from "@lucid-evolution/lucid";
+import { makeEncoder } from "./bpe.js";
 
 const ADA = 1_000_000n;
 const hexToBytes = (h) => Array.from({ length: h.length / 2 }, (_, i) => parseInt(h.substr(i * 2, 2), 16));
@@ -13,22 +14,7 @@ export async function makeChain({ koiosUrl, cfg, model }) {
   const pieceHex = (t) => latin1(pieces[t]);
   const textOf = (hex) => hexToBytes(hex).map((b) => String.fromCharCode(b)).join("");
 
-  // word-piece encoding, identical to model/bpe.py
-  const rank = new Map(cfg.merges.map(([a, b], r) => [a + "\u0000" + b, r]));
-  function encode(text) {
-    const out = [];
-    for (const w of text.match(/ ?[a-z']+| ?[^a-z' \n]+|\n| /g) ?? []) {
-      let s = [...w];
-      while (s.length > 1) {
-        let best = Infinity, bi = -1;
-        for (let i = 0; i < s.length - 1; i++) { const r = rank.get(s[i] + "\u0000" + s[i + 1]); if (r !== undefined && r < best) { best = r; bi = i; } }
-        if (bi < 0) break;
-        s = [...s.slice(0, bi), s[bi] + s[bi + 1], ...s.slice(bi + 2)];
-      }
-      for (const p of s) out.push(pieces.indexOf(p));
-    }
-    return out;
-  }
+  const encode = makeEncoder(cfg.merges, pieces);
 
   const cacheData = (c) => new Constr(0, [c.k0, c.ks0, c.v0, c.k1, c.ks1, c.v1]);
   const brainDatum = (b) => Data.to(new Constr(0, [cacheData(b.cache), BigInt(b.pos), BigInt(b.tok), b.prompt, b.text, b.ys.map(BigInt), b.cop]));
