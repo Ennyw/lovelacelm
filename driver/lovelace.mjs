@@ -23,7 +23,7 @@ import {
   getAddressDetails, coreToOutRef, coreToTxOutput,
 } from "@lucid-evolution/lucid";
 import { runCheats } from "./cheats.mjs";
-import { koios, storyIn, verifyStory } from "./story.mjs";
+import { datumJson, koios, storyIn, verifyStory } from "./story.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -80,7 +80,7 @@ function remember(signed, hash) {
   const entry = (tx_hash, tx_index, o) => ({
     tx_hash, tx_index, payment_addr: { cred: getAddressDetails(o.address).paymentCredential.hash },
     asset_list: Object.entries(o.assets).filter(([u]) => u !== "lovelace").map(([u, q]) => ({ policy_id: u.slice(0, 56), asset_name: u.slice(56), quantity: String(q) })),
-    inline_datum: o.datum ? { bytes: o.datum } : null,
+    inline_datum: o.datum ? { bytes: null, value: datumJson(Data.from(o.datum)) } : null,
   });
   const inputs = all(body.inputs(), coreToOutRef).map((r) => txs.get(r.txHash)?.outputs[r.outputIndex]).filter(Boolean);
   txs.set(hash, { tx_hash: hash, inputs, outputs: all(body.outputs(), coreToTxOutput).map((o, i) => entry(hash, i, o)) });
@@ -282,7 +282,7 @@ function knownDeployment(policy) {
 async function cmdRead(hash, verify = false) {
   if (!/^[0-9a-f]{64}$/.test(hash ?? "")) throw new Error("give a transaction hash (64 hex characters)");
   const getTx = EMU ? async (h) => EMU.txs.get(h) : koios(KOIOS);
-  const { policy, state } = storyIn(await getTx(hash), readBrain);
+  const { policy, state } = storyIn(await getTx(hash));
   const known = knownDeployment(policy);
   console.log("story:   ", JSON.stringify(hexToText(state.text)));
   console.log("prompt:  ", JSON.stringify(toks(state.prompt).map((t) => alphabet[t]).join("")));
@@ -290,7 +290,7 @@ async function cmdRead(hash, verify = false) {
   console.log(`token:    ${policy}.brain  (${known.name})`);
   if (state.cop !== known.cop) throw new Error("this story brought its own checker, so the chain did not check its words");
   if (!verify) return console.log("Not re-checked. `verify` runs the model over every step.");
-  const steps = await verifyStory({ getTx, readBrain, brainDatum, genesisOf, nextBrain, ctx: weights.ctx }, hash, known.cop);
+  const steps = await verifyStory({ getTx, brainDatum, genesisOf, nextBrain, ctx: weights.ctx }, hash, known.cop);
   console.log(`verified: ${steps.length - 1} steps back to ${steps[0].tx}, every one what the model does`);
 }
 
@@ -343,10 +343,10 @@ async function cmdCheat(prompt) {
     genesisFrom: (tok) => ({ ...genesis(prompt, s), tok, prompt: Buffer.from([tok]).toString("hex"), text: letterHex(tok) }),
   });
   // `verify` must notice a history that was changed, whatever the contracts say
-  const check = (getTx) => verifyStory({ getTx, readBrain, brainDatum, genesisOf, nextBrain, ctx: weights.ctx }, last, s.copHash);
+  const check = (getTx) => verifyStory({ getTx, brainDatum, genesisOf, nextBrain, ctx: weights.ctx }, last, s.copHash);
   const steps = await check(async (h) => EMU.txs.get(h));
   const { tx: target, index, state } = steps[1], tx = EMU.txs.get(target);
-  const forged = { ...tx, outputs: tx.outputs.map((o, i) => (i === index ? { ...o, inline_datum: { bytes: brainDatum({ ...state, text: state.text + "61" }) } } : o)) };
+  const forged = { ...tx, outputs: tx.outputs.map((o, i) => (i === index ? { ...o, inline_datum: { value: datumJson(Data.from(brainDatum({ ...state, text: state.text + "61" }))) } } : o)) };
   const fooled = await check(async (h) => (h === target ? forged : EMU.txs.get(h))).then(() => true, () => false);
   if (fooled) throw new Error("verify accepted a forged step");
   console.log("  verify accepts the real history and rejects a forged one");
