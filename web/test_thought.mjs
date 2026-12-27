@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { makeModel } from "./src/model.js";
 import { makeEncoder } from "./src/bpe.js";
 import { makeThought } from "./src/thought.js";
+import { score } from "./src/sound.js";
 const Q = JSON.parse(fs.readFileSync("src/quant.json", "utf8"));
 const model = makeModel(Q), encode = makeEncoder(Q.merges, Q.chars);
 
@@ -34,4 +35,11 @@ for (const [i, s] of t.steps.entries()) {
 const before = t.steps.slice(0, 6).map((s) => s.tok), other = t.steps[5].odds.find((o) => o.tok !== t.steps[6].tok).tok;
 t.detour(5, other);
 assert.deepEqual(t.steps.map((s) => s.tok), [...before, other]);
+// the sound comes from the neurons that really fired, the loudest ones, and is the same every time
+for (const step of t.steps) {
+  const s = score(step), quietest = Math.min(...s.notes.map((n) => n.loud * 255)), used = new Set(s.notes.map((n) => n.neuron));
+  assert.deepEqual(s, score(step));
+  assert.ok(s.notes.every((n) => step.fires[n.neuron] > 0 && n.note >= 45 && n.note <= 96));
+  assert.ok(step.fires.every((v, i) => used.has(i) || v <= quietest || !s.notes.length));
+}
 console.log(`${words} words across ${stories} reference stories match; detours and odds hold`);
