@@ -62,6 +62,8 @@ node serve_site.mjs                        # local preview at http://127.0.0.1:4
 
 The site also runs the word-piece model in your browser, with the lid off. You see which earlier pieces each attention head is looking at, all 128 neurons, and the real odds of every next piece. Tap a piece it didn't choose and the story goes down that road instead. No wallet, and nothing is sent.
 
+Press *Hear it think* and each step plays its neurons. Every neuron has its own note, louder the harder it fires, over a bass note that's firm when the model is sure and faint when it's guessing.
+
 It uses the same integer arithmetic as the contracts. `node test_thought.mjs` in `web/` checks that, given the same random numbers, it writes the same words as the reference model.
 
 ## Proof on Preprod

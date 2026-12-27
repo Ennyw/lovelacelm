@@ -2,6 +2,7 @@
 import { makeModel } from "./model.js";
 import { makeEncoder } from "./bpe.js";
 import { makeThought } from "./thought.js";
+import { makeVoice } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -9,7 +10,9 @@ const show = (p) => p.replace(/\n/g, "↵");
 const label = (p) => (p === "\n" ? "new line" : p === " " ? "a space" : p.trim());
 const COLORS = ["143,208,255", "255,176,120"];
 
-let mind = null, encode = null, at = 0, timer = null;
+let mind = null, encode = null, at = 0, timer = null, ears = null, voice = null, aloud = false;
+// nothing makes a noise until someone asks for it
+const heard = () => { if (aloud) voice.play(mind.steps[at]); };
 
 async function load() {
   if (mind) return;
@@ -24,7 +27,7 @@ function stop() { clearTimeout(timer); timer = null; $("xPlay").textContent = mi
 function run() {
   $("xPlay").textContent = "Pause";
   timer = setTimeout(() => {
-    mind.write(seed()); at = mind.steps.length - 1; draw();
+    mind.write(seed()); at = mind.steps.length - 1; draw(); heard();
     if (mind.full) stop(); else run();
   }, 620);
 }
@@ -47,7 +50,7 @@ function draw() {
     b.type = "button"; b.className = "piece" + (i < mind.promptLen ? " p" : "") + (i === at ? " at" : "") + (i > at ? " later" : "");
     b.textContent = show(s.piece);
     b.setAttribute("aria-label", `Piece ${i + 1}, ${label(s.piece)}. Look at this moment`);
-    b.onclick = () => { stop(); at = i; draw(); };
+    b.onclick = () => { stop(); at = i; draw(); heard(); };
     return b;
   }));
   $("xCount").innerHTML = `Reading piece <b>${at + 1}</b> of ${mind.CTX}`;
@@ -77,7 +80,7 @@ function draw() {
     b.firstChild.textContent = o.piece === " " ? "␣" : show(o.piece).trim();
     b.lastChild.textContent = `${(o.p * 100).toFixed(o.p < .1 ? 1 : 0)}%`;
     b.setAttribute("aria-label", `${label(o.piece)}, ${(o.p * 100).toFixed(1)} percent${next?.tok === o.tok ? ", what it wrote" : ". Write this instead"}`);
-    b.onclick = () => { clearTimeout(timer); mind.detour(at, o.tok); at = mind.steps.length - 1; draw(); if (!reduce && !mind.full) run(); else stop(); };
+    b.onclick = () => { clearTimeout(timer); mind.detour(at, o.tok); at = mind.steps.length - 1; draw(); heard(); if (!reduce && !mind.full) run(); else stop(); };
     li.append(b);
     return li;
   }));
@@ -111,6 +114,17 @@ export function setup() {
     e.preventDefault(); await load();
     clearTimeout(timer); timer = null;
     if (begin()) { if (mind.full) stop(); else run(); }
+  };
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) $("xHear").remove();
+  else $("xHear").onclick = async () => {
+    if (!ears) { ears = new AC(); voice = makeVoice(ears); }
+    const on = aloud = !aloud;
+    await (on ? ears.resume() : ears.suspend());
+    $("xHear").textContent = on ? "Sound off" : "Hear it think"; $("xHear").setAttribute("aria-pressed", on);
+    if (!on) return;
+    await load();
+    if (mind.full) { if (begin() && !mind.full) run(); } else if (mind.steps.length && !playing()) heard();
   };
   let w = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== w && mind?.steps.length) { w = innerWidth; draw(); } });
